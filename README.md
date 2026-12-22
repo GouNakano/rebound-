@@ -45,7 +45,8 @@
 ```console
 > rebound++ solar_system.csv rebound.ini
 ```
-![太陽系と時空の歪み](images/01_solar_system.png)
+<img width="1297" height="873" alt="01_solar_system" src="https://github.com/user-attachments/assets/24fb14d2-d3cc-450f-b944-5691f84994c0" />
+
 
 * **概要**: 太陽・8惑星・月・冥王星・ハレー彗星の実質量比と軌道要素（離心率・軌道傾斜角）を再現したモデルです。
 * **物理・可視化のポイント**:
