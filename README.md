@@ -15,6 +15,65 @@
 * **相対論的現象・重力場の直感的な 3D 可視化**
   * 天体の質量に応じた時空グリッドの Z 軸変形と頂点カラーヒートマップ（青 → シアン → 緑 → 黄 → 赤）により、目に見えない重力ポテンシャルや重力波の伝播を直感的に把握できます。
 
+## ビルドと実行方法
+
+### 動作環境
+* **OS**: Windows 10 / 11 (x64)
+* **コンパイラ**: Microsoft Visual Studio 2022（C++20 標準対応）
+* **ブラウザ**: Google Chrome / Microsoft Edge / Firefox（WebGL 対応ブラウザ）
+
+### ビルド手順
+1. Visual Studio でソリューションファイル（`.sln`）を開きます。
+2. ビルド構成を **`Release` / `x64`** に設定し、ビルド（`Ctrl + Shift + B`）を実行します。
+3. 実行ファイル（`.exe`）と同じ作業ディレクトリに、以下のリソースファイルを配置します。
+   * フロントエンド描画用 HTML: `rebound.html`
+   * 天体初期配置データ: 各種 `.csv` ファイル
+   * シミュレーション設定: 各種 `.ini` ファイル
+   * 惑星テクスチャ画像: `2k_sun.jpg`, `2k_earth_daymap.jpg` など（任意）
+
+### 実行コマンド
+コマンドライン引数として **第1引数に CSVファイル**、**第2引数に INIファイル** を指定して起動します（引数を省略した場合はデフォルトの `solar_system.csv` と `rebound.ini` を読み込みます）。起動すると自動的にブラウザで `http://localhost:1234/` が開きます。
+
+```bash
+# 1. 太陽系シミュレーション（全天体・時空の歪み）
+rebound++.exe solar_system.csv solar_system.ini
+
+# 2. 中性子星連星と周連星惑星（四重極らせん重力波）
+rebound++.exe neutron_stars.csv binary.ini
+
+# 3. ブラックホール連星（事象の地平面と深紅の重力井戸）
+rebound++.exe black_holes.csv binary.ini
+
+# 4. 天の川銀河（1,200星の自己重力 N体シミュレーション）
+rebound++.exe galaxy.csv galaxy.ini
+
+# 5. 太陽への核廃棄物投棄問題（減速率別の軌道比較）
+rebound++.exe solar_disposal.csv solar_system.ini
+
+# 6. 太陽消滅時の実光速伝播観察（1ステップ = 1分スロー設定）
+rebound++.exe solar_system.csv slow_light.ini
+```
+
+---
+
+## 操作方法（キーボード・マウス）
+
+| 操作 / キー | 機能 |
+| :--- | :--- |
+| **左ドラッグ** | カメラの 3D 回転 |
+| **右ドラッグ** | カメラの平行移動（パン） |
+| **マウスホイール** | ズームイン / ズームアウト |
+| **`0` 〜 `9` / 右上リストクリック** | 指定した天体にカメラを追従フォーカス |
+| **`Z`** | 全体俯瞰視点（フリーカメラ）へリセット |
+| **`P`** | シミュレーションの一時停止 / 再開 |
+| **`C` / `Shift + C`** | 軌道線の表示切替 / 軌跡履歴のクリア |
+| **`L`** | 天体名ラベルの表示切替 |
+| **`G`** | 時空の歪み（重力井戸）グリッドの表示切替 |
+| **`X`** | **太陽消滅実験**（太陽質量を `0` にし、時計を `0年 0日 0分` にリセットして光速伝播を開始） |
+| **`Q`** | シミュレーションおよび HTTP サーバーの終了 |
+
+
+
 ## License & Acknowledgments
 
 * This project is a C++20 port and 3D visualization extension based on [REBOUND](https://github.com) by Hanno Rein et al., licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
