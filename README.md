@@ -19,11 +19,11 @@
 
 ### 動作環境
 * **OS**: Windows 10 / 11 (x64)
-* **コンパイラ**: Microsoft Visual Studio 2022（C++20 標準対応）
+* **コンパイラ**: Microsoft Visual Studio 2026（C++23 標準対応）
 * **ブラウザ**: Google Chrome / Microsoft Edge / Firefox（WebGL 対応ブラウザ）
 
 ### ビルド手順
-1. Visual Studio でソリューションファイル（`.sln`）を開きます。
+1. Visual Studio 2026 でソリューションファイル（`.sln`）を開きます。
 2. ビルド構成を **`Release` / `x64`** に設定し、ビルド（`Ctrl + Shift + B`）を実行します。
 3. 実行ファイル（`.exe`）と同じ作業ディレクトリに、以下のリソースファイルを配置します。
    * フロントエンド描画用 HTML: `rebound.html`
@@ -31,28 +31,34 @@
    * シミュレーション設定: 各種 `.ini` ファイル
    * 惑星テクスチャ画像: `2k_sun.jpg`, `2k_earth_daymap.jpg` など（任意）
 
+
+
+
+
+
 ### 実行コマンド
 コマンドライン引数として **第1引数に CSVファイル**、**第2引数に INIファイル** を指定して起動します（引数を省略した場合はデフォルトの `solar_system.csv` と `rebound.ini` を読み込みます）。起動すると自動的にブラウザで `http://localhost:1234/` が開きます。
 
-```bash
+```console
 # 1. 太陽系シミュレーション（全天体・時空の歪み）
-rebound++.exe solar_system.csv solar_system.ini
+> rebound++ solar_system.csv rebound.ini
 
 # 2. 中性子星連星と周連星惑星（四重極らせん重力波）
-rebound++.exe neutron_stars.csv binary.ini
+> rebound++ neutron_stars.csv binary.ini
 
 # 3. ブラックホール連星（事象の地平面と深紅の重力井戸）
-rebound++.exe black_holes.csv binary.ini
+> rebound++ black_holes.csv binary.ini
 
 # 4. 天の川銀河（1,200星の自己重力 N体シミュレーション）
-rebound++.exe galaxy.csv galaxy.ini
+> rebound++ galaxy.csv galaxy.ini
 
 # 5. 太陽への核廃棄物投棄問題（減速率別の軌道比較）
-rebound++.exe solar_disposal.csv solar_system.ini
+> rebound++ solar_disposal.csv rebound.ini
 
 # 6. 太陽消滅時の実光速伝播観察（1ステップ = 1分スロー設定）
-rebound++.exe solar_system.csv slow_light.ini
+> rebound++ solar_system.csv slow_light.ini
 ```
+
 
 ---
 
