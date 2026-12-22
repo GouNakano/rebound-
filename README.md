@@ -196,6 +196,60 @@ Earth,3.003e-06,0.0000426,1.0,0,0,0,1.0,0,#3b82f6,0.045,2k_earth_daymap.jpg
 | **`X`** | **太陽消滅実験**（太陽質量を `0` にし、時計を `0年 0日 0分` にリセットして光速伝播を開始） |
 | **`Q`** | シミュレーションおよび HTTP サーバーの終了 |
 
+## システム構成（アーキテクチャ）と技術スタック
+
+**rebound++** は、高負荷な数値積分を行う **C++23 バックエンド** と、リッチな 3D グラフィックスを描画する **Three.js（WebGL）フロントエンド** を、自作の軽量 HTTP サーバー経由で疎結合に連携させるアーキテクチャを採用しています。
+
+### アーキテクチャ図
+
+```text
++-------------------------------------------------------------------+
+
+|  C++23 Backend (Physics Engine & Built-in HTTP Server)            |
+|                                                                   |
+|  [Config: .ini] ──▶ SimConfig (Integrator, dt, softening, Grid)   |
+|  [Data:   .csv] ──▶ Particle Loader (Mass, Pos, Vel, Texture)     |
+|                          │                                        |
+|                          ▼                                        |
+|  ┌─────────────────────────────────────────────────────────────┐  |
+|  │ Physics Thread (IAS15 / Leapfrog / WHFast Integration)      │  |
+|  └───────────────────────┬─────────────────────────────────────┘  |
+|                          │ Mutex Lock (Thread-Safe Snapshot)      |
+|                          ▼                                        |
+|  ┌─────────────────────────────────────────────────────────────┐  |
+|  │ WinSock HTTP Server Thread (Port: 1234)                     │  |
+|  │  ├─ GET /           : 3D Viewer HTML & UI Overlay           │  |
+|  │  ├─ GET /coords     : Real-time JSON (t, max_r, bodies)   │  |
+|  │  ├─ GET /vanish_sun : Trigger Sun Mass = 0 (Light-speed)    │  |
+|  │  └─ GET /keyboard/* : Pause / Quit Control                  │  |
+|  └───────────────────────┬─────────────────────────────────────┘  |
++--------------------------┼----------------------------------------+
+                           │ HTTP / JSON (Polling ~30fps)
+                           ▼
++-------------------------------------------------------------------+
+
+|  Browser Frontend (Three.js / WebGL)                              |
+|                                                                   |
+|  ├─ 3D Celestial Rendering (NASA Textures, Saturn Rings, BH Halo) |
+|  ├─ Dynamic Spacetime Mesh (400x400 Vertex Color & Z-Deformation) |
+|  ├─ Exact Time Converter (Year / Day / 1-Minute Resolution)       |
+|  └─ Interactive Camera (OrbitControls & Body Focus Tracking)      |
++-------------------------------------------------------------------+
+```
+
+---
+
+### 技術スタックと設計上の工夫
+
+| レイヤー | 採用技術 | 役割と設計上の工夫 |
+| :--- | :--- | :--- |
+| **物理演算エンジン** | **C++23** / Visual Studio 2026 | C言語製 N体計算ライブラリ REBOUND を C++23 へ再構築。`std::format` や `std::filesystem` を活用し、複数の数値積分器をプラグイン形式で切り替え可能に設計。 |
+| **並行処理・同期制御** | `std::thread` / Win32 Mutex | 物理計算ループと HTTP 通信スレッドを分離。座標データ読み出し時のみ排他制御（Mutex）を行うことで、描画ポーリングが計算速度を阻害しないよう最適化。 |
+| **通信サーバー** | **WinSock2**（自作 HTTP サーバー） | 外部ライブラリに依存せず WinSock2 で軽量 HTTP サーバーを実装。`Cache-Control: no-store` によるリアルタイム JSON 配信と、テクスチャ画像のバイナリ配信に対応。 |
+| **3D レンダリング** | **Three.js**（WebGL / ES Modules） | ブラウザの GPU アクセラレーションを活用し、最大 `400×400`（160,000頂点）の時空グリッド変形・頂点カラーヒートマップ・1,200星の銀河描画を 60fps で実現。 |
+| **設定・データ管理** | `.ini` / `.csv` 外部ファイル駆動 | 物理パラメータと天体初期値をコードから完全分離。実行時のコマンドライン引数のみで太陽系・連星・銀河・相対論実験を即座に切り替え可能。 |
+
+
 
 
 ## License & Acknowledgments
