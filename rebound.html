@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>REBOUND 3D Viewer</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #000; font-family: monospace; color: #fff; }
+  #hud { position: fixed; top: 10px; left: 10px; z-index: 10; background: rgba(0,0,0,0.65); padding: 10px 14px; border: 1px solid #444; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+  .body-item:hover { background: rgba(0,255,0,0.25); }
+  .body-item.active { background: rgba(0,255,0,0.45); font-weight: bold; }
+</style>
+<script>
+  const b = ['https:/', 'cdn.jsdelivr.net', 'npm', 'three@0.170.0'].join('/');
+  const s = document.createElement('script'); s.type = 'importmap';
+  s.textContent = JSON.stringify({ imports: { "three": b + "/build/three.module.js", "three/addons/": b + "/examples/jsm/" } });
+  document.head.appendChild(s);
+</script>
+</head>
+<body>
+<div id="hud">
+  <div><b>REBOUND 3D Viewer</b></div>
+  <div id="status">Connecting...</div>
+  <div id="sim-time" style="color:#38bdf8;">Time: 0.00 yr (0 days)</div>
+  <div id="focus-info" style="color:#4ade80;">Focus: Free (Solar System)</div>
+  <div style="margin-top:6px; color:#aaa; font-size:11px;">[0-9/Click] 追従 / [Z] 全体 / [P] 一時停止 / [C] 軌跡 / [L] ラベル / [G] 時空 / [X] 太陽消滅 / [Q] 終了</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.0001, 2000);
+camera.up.set(0, 0, 1); camera.position.set(0, -0.01, 12);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+scene.add(new THREE.AmbientLight(0x888888));
+const sunLight = new THREE.PointLight(0xffffff, 2.5, 0, 0); scene.add(sunLight);
+
+let gridGeo = null, gridMesh = null, gridVisible = true, isGalaxy = false;
+let vanishTime = -1, currentSimTime = 0;
+const tmpC = new THREE.Color();
+
+function initGrid(maxR, count, segFromCpp) {
+  if (gridMesh) return;
+  isGalaxy = (count > 30);
+  if (isGalaxy) gridVisible = false;
+  const sz = Math.max(2, (maxR > 0 ? maxR : 5.0) * 2.6);
+  const seg = (typeof segFromCpp === 'number' && segFromCpp >= 10) ? segFromCpp : 180;
+  gridGeo = new THREE.PlaneGeometry(sz, sz, seg, seg);
+  gridGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(gridGeo.attributes.position.count * 3), 3));
+  gridMesh = new THREE.Mesh(gridGeo, new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true, transparent: true, opacity: 0.35 }));
+  gridMesh.visible = gridVisible; scene.add(gridMesh);
+}
+
+function updateGrid() {
+  if (!gridMesh || !gridMesh.visible || !bodies.length) return;
+  const pos = gridGeo.attributes.position, col = gridGeo.attributes.color, baseZ = -0.06;
+  const activeCount = isGalaxy ? Math.min(5, bodies.length) : bodies.length;
+  // ★実際の物理光速（G=1, 1AU=1 の単位系では c ≈ 10065.32 AU/単位時間）に統一
+  const waveRadius = (vanishTime >= 0) ? Math.max(0, (currentSimTime - vanishTime) * 10065.32) : -1;
+
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i), vy = pos.getY(i); let dz = baseZ;
+    for (let j = 0; j < activeCount; j++) {
+      const b = bodies[j]; if (!b) continue;
+      const dx = vx - b.mesh.position.x, dy = vy - b.mesh.position.y;
+      const dist = Math.sqrt(dx * dx + dy * dy + (b.isBH ? 0.025 : 0.02));
+      let effMass = b.mass;
+      if (j === 0 && vanishTime >= 0) {
+        if (dist > waveRadius) effMass = 1.0;
+        else effMass = 1.0 * (1.0 - Math.min(1.0, (waveRadius - dist) / 0.45));
+      }
+
+      let w = 0;
+      if (effMass > 5.0) {
+        w = Math.min(2.6, 0.9 + Math.log10(effMass) * 0.9); // ブラックホール・超大質量星
+      } else if (effMass >= 0.1) {
+        w = effMass * 1.5;                                   // 太陽・中性子星
+      } else if (effMass > 1e-8) {
+        // 惑星クラス（木星 0.00095 -> 約0.38、土星 -> 約0.26、地球 3e-6 -> 約0.09）
+        w = Math.pow(effMass, 0.35) * 4.2;
+      }
+
+      if (w < 0.0001) continue;
+      dz -= w / dist;
+    }
+    pos.setZ(i, dz);
+    const t = Math.min(1.0, Math.max(0, baseZ - dz) / 2.2);
+    tmpC.setHSL(0.62 * (1.0 - t), 1.0, 0.40 + t * 0.16); col.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
+  }
+  pos.needsUpdate = true; col.needsUpdate = true;
+}
+
+function makeLabel(text, col, r) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const ctx = c.getContext('2d'); ctx.font = 'bold 28px monospace'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 5; ctx.strokeText(text, 12, 32);
+  ctx.fillStyle = '#' + col.toString(16).padStart(6, '0'); ctx.fillText(text, 12, 32);
+  const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  sp.center.set(0, 0.5); sp.scale.set(0.7, 0.175, 1); sp.position.set(r + 0.04, 0, 0); sp.renderOrder = 999;
+  return sp;
+}
+
+const bodies = [], MAX_TRAIL = 1500, loader = new THREE.TextureLoader();
+let showLabels = true, showTrails = true, isQuit = false, isPaused = false, focusIdx = -1;
+
+function setFocus(idx) {
+  if (!bodies[idx]) return; focusIdx = idx;
+  const b = bodies[idx], pos = b.mesh.position, d = Math.max(b.radius * 6.5, 0.25);
+  controls.target.copy(pos); camera.position.set(pos.x, pos.y - d, pos.z + d * 0.65); camera.up.set(0, 0, 1);
+  document.getElementById('focus-info').textContent = `Focus: [${idx}] ${b.name}`;
+  document.querySelectorAll('.body-item').forEach(el => el.classList.toggle('active', Number(el.dataset.index) === idx));
+}
+
+document.addEventListener('click', (e) => {
+  const item = e.target.closest('.body-item');
+  if (item && item.dataset.index !== undefined) setFocus(Number(item.dataset.index));
+});
+
+function getBody(i, p, total) {
+  if (bodies[i]) return bodies[i];
+  const name = p.name, radius = p.disp_radius > 0 ? p.disp_radius : 0.03;
+  const rawCol = (p.color || '').trim();
+  const isBH = (name.startsWith('BlackHole') || rawCol === '#000000');
+  const isStar = (total > 30 && !isBH);
+  const col = isBH ? 0xf97316 : (rawCol.startsWith('#') ? parseInt(rawCol.slice(1), 16) : 0xffaa00);
+
+  let mat;
+  if (isBH) mat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+  else if (name === 'Sun' || isStar) mat = new THREE.MeshBasicMaterial({ color: isStar ? col : 0xffffff });
+  else mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 });
+
+  if (!isBH && !isStar && p.texture && p.texture.trim()) {
+    loader.load('/' + p.texture.trim(), (t) => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; },
+      undefined, () => { mat.color.setHex(col); mat.needsUpdate = true; });
+  } else if (!isBH && !isStar && name !== 'Sun') mat.color.setHex(col);
+
+  const seg = isStar ? 8 : 32;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, seg, seg), mat);
+  mesh.rotation.x = Math.PI / 2;
+
+  if (isBH) {
+    mesh.add(new THREE.Mesh(new THREE.RingGeometry(radius * 1.05, radius * 1.45, 48),
+      new THREE.MeshBasicMaterial({ color: 0xff5500, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })));
+  }
+  if (name === 'Saturn') {
+    mesh.add(new THREE.Mesh(new THREE.RingGeometry(radius * 1.3, radius * 2.1, 32),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })));
+  }
+  scene.add(mesh);
+
+  const listEl = document.querySelector(`.body-item[data-index="${i}"]`);
+  if (listEl) listEl.style.color = '#' + col.toString(16).padStart(6, '0');
+
+  let sp = null, line = null, arr = null;
+  if (!isStar) {
+    sp = makeLabel(name, col, radius);
+    if (name === 'Moon') { sp.center.set(0, 1.35); sp.scale.set(0.55, 0.14, 1); }
+    sp.visible = showLabels; mesh.add(sp);
+    arr = new Float32Array(MAX_TRAIL * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3)); geo.setDrawRange(0, 0);
+    line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.65 }));
+    line.frustumCulled = false; line.visible = showTrails; scene.add(line);
+  }
+  return (bodies[i] = { name, mass: p.mass || 0, isBH, radius, mesh, sp, line, arr, cnt: 0, isEarth: name === 'Earth' });
+}
+
+let isFetching = false, resumed = false;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resumed = true; });
+
+async function fetchCoords() {
+  if (isQuit || isPaused || document.hidden || isFetching) return;
+  isFetching = true; const isRes = resumed; if (isRes) resumed = false;
+  try {
+    const res = await fetch('/coords'); if (!res.ok) return;
+    const payload = await res.json();
+    const data = Array.isArray(payload) ? payload : payload.bodies;
+    if (!Array.isArray(data)) return;
+    initGrid(payload.max_r, data.length, payload.grid_seg);
+
+    if (typeof payload.t === 'number') {
+      currentSimTime = payload.t;
+    }
+
+    if (!isQuit && !isPaused && vanishTime < 0) {
+      document.getElementById('status').textContent = `Bodies: ${data.length} (Running)`;
+    }
+
+    // 1. 太陽消滅検知ブロック（vanishTime に現在時刻を記録）
+    data.forEach((p, i) => {
+      const b = getBody(i, p, data.length);
+      b.mass = p.mass || 0;
+      if ((b.name === 'Sun' || i === 0) && b.mass <= 0) {
+        if (vanishTime < 0) vanishTime = currentSimTime; // ★ここが時間0の基準点になる
+        if (b.mesh.visible) {
+          b.mesh.visible = false; sunLight.intensity = 0.2;
+          const el = document.getElementById('status');
+          el.textContent = 'SUN VANISHED! (Gravitational Wave Propagating)'; el.style.color = '#f87171';
+        }
+      }
+      
+      if (i === focusIdx) {
+        const dx = p.x - b.mesh.position.x, dy = p.y - b.mesh.position.y, dz = p.z - b.mesh.position.z;
+        controls.target.x += dx; controls.target.y += dy; controls.target.z += dz;
+        camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+      }
+      b.mesh.position.set(p.x, p.y, p.z);
+      if (i === 0) sunLight.position.set(p.x, p.y, p.z);
+      if (b.isEarth) b.mesh.rotation.y += 0.03;
+      if (b.line) {
+        const c = b.cnt, arr = b.arr; let add = c === 0, rst = isRes;
+        if (!rst && !add) {
+          const d = Math.hypot(p.x - arr[(c-1)*3], p.y - arr[(c-1)*3+1], p.z - arr[(c-1)*3+2]);
+          if (d > 0.25) { rst = true; add = true; } else if (d > 0.002) add = true;
+        }
+        if (rst) { arr[0] = p.x; arr[1] = p.y; arr[2] = p.z; b.cnt = 1; b.line.geometry.setDrawRange(0, 1); b.line.geometry.attributes.position.needsUpdate = true; }
+        else if (add) {
+          if (c < MAX_TRAIL) { arr[c*3] = p.x; arr[c*3+1] = p.y; arr[c*3+2] = p.z; b.cnt++; }
+          else { arr.copyWithin(0, 3, MAX_TRAIL * 3); arr[(MAX_TRAIL-1)*3] = p.x; arr[(MAX_TRAIL-1)*3+1] = p.y; arr[(MAX_TRAIL-1)*3+2] = p.z; }
+          b.line.geometry.setDrawRange(0, b.cnt); b.line.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+    });
+
+    // ★ vanishTime 確定後に時刻テキストを更新する
+    if (typeof payload.t === 'number') {
+      const minsPerYear = 365.25 * 24 * 60;
+      const totalMins = Math.floor((currentSimTime / (2 * Math.PI)) * minsPerYear);
+      const yrs  = Math.floor(totalMins / minsPerYear);
+      const remAfterYr = totalMins - Math.floor(yrs * minsPerYear);
+      const days = Math.floor(remAfterYr / (24 * 60));
+      const mins = remAfterYr % (24 * 60);
+
+      let timeText = `Time: ${yrs}年 ${days}日 ${mins}分`;
+      if (vanishTime >= 0) {
+        const elapsedMins = Math.floor(((currentSimTime - vanishTime) / (2 * Math.PI)) * minsPerYear);
+        timeText += ` (太陽消滅から +${elapsedMins}分)`;
+      }
+      document.getElementById('sim-time').textContent = timeText;
+    }
+  } catch (e) { if (!isQuit) document.getElementById('status').textContent = 'Disconnected'; }
+  finally { isFetching = false; }
+}
+
+setInterval(fetchCoords, 33);
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (k >= '0' && k <= '9') setFocus(Number(k));
+  else if (k === 'z') {
+    focusIdx = -1; controls.target.set(0, 0, 0); camera.position.set(0, -0.01, 12); camera.up.set(0, 0, 1);
+    document.getElementById('focus-info').textContent = 'Focus: Free (Solar System)';
+    document.querySelectorAll('.body-item').forEach(el => el.classList.remove('active'));
+  } else if (k === 'p') {
+    isPaused = !isPaused;
+    if (isPaused) { document.getElementById('status').textContent = 'Paused (Press P to Resume)'; document.getElementById('status').style.color = '#facc15'; }
+    else { resumed = true; document.getElementById('status').style.color = '#fff'; }
+    fetch('/keyboard/80').catch(() => {});
+  } else if (k === 'c') {
+    if (e.shiftKey) bodies.forEach(b => { if (b && b.line) { b.cnt = 0; b.line.geometry.setDrawRange(0, 0); } });
+    else { showTrails = !showTrails; bodies.forEach(b => { if (b && b.line) b.line.visible = showTrails; }); }
+  } else if (k === 'l') { showLabels = !showLabels; bodies.forEach(b => { if (b && b.sp) b.sp.visible = showLabels; }); }
+  else if (k === 'g') { gridVisible = !gridVisible; if (gridMesh) gridMesh.visible = gridVisible; }
+  else if (k === 'x') { fetch('/vanish_sun').catch(() => {}); }
+  else if (k === 'q') { isQuit = true; document.getElementById('status').textContent = 'Simulation Stopped (Quit)'; fetch('/keyboard/81').catch(() => {}); }
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+(function animate() {
+  requestAnimationFrame(animate);
+  updateGrid();
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
+
