@@ -87,7 +87,7 @@ void Tintegrator::drift(reb_simulation* r, double dt)
         particles[i].y  += dt * particles[i].vy;
         particles[i].z  += dt * particles[i].vz;
     }
-    r->t += dt; // kick step advanced time so that force evaluations are correct.
+    r->cur_time += dt; // kick step advanced time so that force evaluations are correct.
 }
 // This function is called when the integrator is about to take a step
 void Tintegrator::kick(reb_simulation* r, double dt)

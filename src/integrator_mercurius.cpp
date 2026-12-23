@@ -454,8 +454,8 @@ void Tintegrator::reb_mercurius_encounter_step(reb_simulation* const r, reb_inte
     // run
     const double old_dt = r->dt;
     const double dtsign = old_dt>=0.?1.:-1.;
-    const double old_t = r->t;
-    double t_needed = r->t + _dt; 
+    const double old_t  = r->cur_time;
+    double t_needed     = r->cur_time + _dt; 
 
     reb_integrator_ias15_state* ias15 = (reb_integrator_ias15_state*)reb_integrator_ias15.create();
     r->map       = mercurius->encounter_map;
@@ -468,7 +468,7 @@ void Tintegrator::reb_mercurius_encounter_step(reb_simulation* const r, reb_inte
     r->gravity = REB_GRAVITY_CUSTOM;
     r->gravity_custom = reb_integrator_mercurius_calculate_acceleration_mode_encounter;
 
-    while(dtsign*r->t < dtsign*t_needed && fabs(r->dt/old_dt)>1e-14 && r->status<=0)
+    while(dtsign*r->cur_time < dtsign*t_needed && fabs(r->dt/old_dt)>1e-14 && r->status<=0)
     {
         reb_particle star = r->particles[0]; // backup velocity
         r->particles[0].vx = 0; // star does not move in dh 
@@ -479,9 +479,9 @@ void Tintegrator::reb_mercurius_encounter_step(reb_simulation* const r, reb_inte
         r->particles[0].vy = star.vy;
         r->particles[0].vz = star.vz;
 
-        if (dtsign*(r->t+r->dt) > dtsign*t_needed)
+        if (dtsign*(r->cur_time + r->dt) > dtsign*t_needed)
         {
-            r->dt = t_needed-r->t;
+            r->dt = t_needed-r->cur_time;
         }
 
         // Search and resolve collisions
@@ -521,8 +521,8 @@ void Tintegrator::reb_mercurius_encounter_step(reb_simulation* const r, reb_inte
 
     reb_integrator_ias15.free(ias15);
 
-    r->t = old_t;
-    r->dt = old_dt;
+    r->cur_time     = old_t;
+    r->dt           = old_dt;
     mercurius->mode = REB_INTEGRATOR_MERCURIUS_MODE_WH;
     r->map.clear();
     r->N_map = 0;
@@ -930,9 +930,9 @@ void Tintegrator::reb_integrator_mercurius_step(reb_simulation* r, void* state)
         Tintegrator::reb_integrator_mercurius_synchronize(r, state);
     }
 
-    r->t+=r->dt;
-    r->dt_last_done = r->dt;
-    r->N_targets = 1; // Only search for collisions with star in-between timesteps.
+    r->cur_time     += r->dt;
+    r->dt_last_done  = r->dt;
+    r->N_targets     = 1; // Only search for collisions with star in-between timesteps.
 }
 // This function is called when the simulation is synchronized
 void Tintegrator::reb_integrator_mercurius_synchronize(reb_simulation* r, void* state)

@@ -222,19 +222,19 @@ void Treb_tools::reb_tools_megno_update(reb_simulation* r, double dY, double dt_
 {
     // Calculate running Y(t)
     r->megno_Ys += dY;
-    double Y = r->megno_Ys/(r->t-r->megno_initial_t);
+    double Y = r->megno_Ys/(r->cur_time - r->megno_initial_t);
     // Calculate average <Y> 
     r->megno_Yss += Y * dt_done;
     // Update covariance of (Y,t) and variance of t
     r->megno_n++;
-    double _d_t = r->t - r->megno_initial_t - r->megno_mean_t;
+    double _d_t = r->cur_time - r->megno_initial_t - r->megno_mean_t;
     r->megno_mean_t += _d_t/(double)r->megno_n;
     double _d_Y = simulation.reb_simulation_megno() - r->megno_mean_Y;
     r->megno_mean_Y += _d_Y/(double)r->megno_n;
     r->megno_cov_Yt += ((double)r->megno_n-1.)/(double)r->megno_n 
-    *(r->t - r->megno_initial_t - r->megno_mean_t)
+    *(r->cur_time - r->megno_initial_t - r->megno_mean_t)
     *(simulation.reb_simulation_megno()-r->megno_mean_Y);
     r->megno_var_t  += ((double)r->megno_n-1.)/(double)r->megno_n 
-    *(r->t - r->megno_initial_t - r->megno_mean_t)
-    *(r->t - r->megno_initial_t - r->megno_mean_t);
+    *(r->cur_time - r->megno_initial_t - r->megno_mean_t)
+    *(r->cur_time - r->megno_initial_t - r->megno_mean_t);
 }

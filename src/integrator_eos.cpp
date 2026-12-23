@@ -744,8 +744,8 @@ void Tintegrator::reb_integrator_eos_step(reb_simulation* r, void* state)
         reb_integrator_eos_synchronize(r, state);
     }
 
-    r->t+=r->dt;
-    r->dt_last_done = r->dt;
+    r->cur_time     += r->dt;
+    r->dt_last_done  = r->dt;
 }
 // The following function synchronizes the EOS integrator's state. It takes a simulation object and a state object as input, and performs the necessary drift operations based on the specified EOS type. The function checks if the simulation is already synchronized and applies the appropriate drift functions to ensure that the simulation state is consistent with the integrator's requirements.
 void Tintegrator::reb_integrator_eos_synchronize(reb_simulation* r, void* state)

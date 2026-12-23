@@ -98,8 +98,8 @@ void Treb_boundary::reb_boundary_check(reb_simulation* const r)
         {
             // The offset of ghostcell is time dependent.
             const double OMEGA = r->OMEGA;
-            const double offsetp1 = -fmod(-1.5 * OMEGA * boxsize.x * r->t + boxsize.y / 2., boxsize.y) - boxsize.y / 2.;
-            const double offsetm1 = -fmod(1.5 * OMEGA * boxsize.x * r->t - boxsize.y / 2., boxsize.y) + boxsize.y / 2.;
+            const double offsetp1 = -fmod(-1.5 * OMEGA * boxsize.x * r->cur_time + boxsize.y / 2., boxsize.y) - boxsize.y / 2.;
+            const double offsetm1 = -fmod(1.5 * OMEGA * boxsize.x * r->cur_time - boxsize.y / 2., boxsize.y) + boxsize.y / 2.;
             std::vector<reb_particle>& particles = r->particles;
 
             for (int i = 0;i < N;i++)
@@ -212,17 +212,17 @@ reb_vec6d Treb_boundary::reb_boundary_get_ghostbox(reb_simulation* const r, int 
             double shift;
             if (i==0)
             {
-                shift = -fmod(gb.vy*r->t,boxsize.y); 
+                shift = -fmod(gb.vy*r->cur_time,boxsize.y); 
             }
             else
             {
                 if (i>0)
                 {
-                    shift = -fmod(gb.vy*r->t-boxsize.y/2.,boxsize.y)-boxsize.y/2.; 
+                    shift = -fmod(gb.vy*r->cur_time-boxsize.y/2.,boxsize.y)-boxsize.y/2.; 
                 }
                 else
                 {
-                    shift = -fmod(gb.vy*r->t+boxsize.y/2.,boxsize.y)+boxsize.y/2.; 
+                    shift = -fmod(gb.vy*r->cur_time + boxsize.y/2.,boxsize.y)+boxsize.y/2.; 
                 }	
             }
             gb.x = boxsize.x*(double)i;

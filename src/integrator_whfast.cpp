@@ -1379,7 +1379,7 @@ void Tintegrator::reb_integrator_whfast_step(reb_simulation* const r, void* stat
 
     Tintegrator::reb_integrator_whfast_to_inertial(r, whfast->p_jh.data(), whfast->coordinates);
 
-    r->t+=dt/2.;
+    r->cur_time += dt/2.;
 
     simulation.reb_simulation_update_acceleration();
 
@@ -1469,8 +1469,8 @@ void Tintegrator::reb_integrator_whfast_step(reb_simulation* const r, void* stat
         reb_integrator_whfast_synchronize(r, whfast);
     }
 
-    r->t+=r->dt/2.;
-    r->dt_last_done = r->dt;
+    r->cur_time     += r->dt/2.;
+    r->dt_last_done  = r->dt;
 
     if (r->calculate_megno != 0)
     {
@@ -1479,7 +1479,7 @@ void Tintegrator::reb_integrator_whfast_step(reb_simulation* const r, void* stat
         Tgravity::reb_gravity_basic_calculate_acceleration_var(r);
         r->gravity_ignore_terms = REB_GRAVITY_IGNORE_TERMS_INVOLVING_0;
 
-        double dY = r->dt * 2. * (r->t-r->megno_initial_t) * Treb_tools::reb_tools_megno_deltad_delta(r);
+        double dY = r->dt * 2. * (r->cur_time - r->megno_initial_t) * Treb_tools::reb_tools_megno_deltad_delta(r);
         Treb_tools::reb_tools_megno_update(r, dY, dt);
     }
 }

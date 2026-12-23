@@ -227,7 +227,7 @@ void Tintegrator::reb_integrator_janus_step(reb_simulation* r, void* state)
     // the end of the timestep.
     reb_integrator_janus_synchronize(r, state);
 
-    r->t += r->dt;
+    r->cur_time += r->dt;
 }
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_janus_synchronize(reb_simulation* r, void* state)

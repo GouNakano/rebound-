@@ -400,7 +400,7 @@ void Tintegrator::reb_integrator_saba_step(reb_simulation* const r, void* state)
     {
         Tintegrator::reb_integrator_saba_synchronize(r, saba);
     }
-    r->t+=r->dt;
+    r->cur_time    += r->dt;
     r->dt_last_done = r->dt;
 }
 
