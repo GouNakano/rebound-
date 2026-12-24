@@ -30,7 +30,7 @@
 ## ビルドと実行方法
 
 ### 動作環境
-* **OS**: Windows 10 / 11 (x64)
+* **OS**: Windows 11 (x64)
 * **コンパイラ**: Microsoft Visual Studio 2026（C++23 標準対応）
 * **ブラウザ**: Google Chrome / Microsoft Edge / Firefox（WebGL 対応ブラウザ）
 
@@ -56,6 +56,7 @@
 #### 記述例（`rebound.ini`）
 ```ini
 [Simulation]
+port       = 1234
 integrator = ias15
 dt         = 0.005
 usleep     = 20
@@ -69,6 +70,7 @@ grid_seg   = 400
 
 | キー名 | 型 | デフォルト値 | 説明・設定の目安 |
 | :--- | :--- | :--- | :--- |
+| **`port`** | `int` | `1234` | REBOUNDのWebサーバーで使用するポート番号 |
 | **`integrator`** | `string` | `"ias15"` | 使用する数値積分器（`ias15`, `whfast`, `leapfrog`, `mercurius`, `bs` など） |
 | **`dt`** | `double` | `0.005` | 1 ステップあたりの時間刻み幅（$2\pi = 1\text{ 公転年}$。`0.005` $\approx 7\text{ 時間}$、`0.0000119461` $= 1\text{ 分}$） |
 | **`usleep`** | `int` | `20` | 1 ステップごとのスレッド待機時間（マイクロ秒）。描画速度の調整に使用（`0` で最速） |
