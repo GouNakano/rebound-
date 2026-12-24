@@ -111,12 +111,13 @@ Earth,3.003e-06,0.0000426,1.0,0,0,0,1.0,0,#3b82f6,0.045,2k_earth_daymap.jpg
 
 ### 実行コマンド
 コマンドライン引数として **第1引数に CSVファイル**、**第2引数に INIファイル** を指定して起動します（引数を省略した場合はデフォルトの `solar_system.csv` と `rebound.ini` を読み込みます）。起動すると自動的にブラウザで `http://localhost:1234/` が開きます。
+以下の実行例は、sampleフォルダのバッチファイル(.bat)で実行する事が出来ます。
 
 ## シミュレーション実験ケース解説
 
 ### 1. 太陽系シミュレーション（全天体・時空の歪み）
 ```console
-> rebound++ solar_system.csv rebound.ini
+> solar_system.bat
 ```
 <img width="1297" height="873" alt="01_solar_system" src="https://github.com/user-attachments/assets/24fb14d2-d3cc-450f-b944-5691f84994c0" />
 
