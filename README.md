@@ -120,9 +120,7 @@ Earth,3.003e-06,0.0000426,1.0,0,0,0,1.0,0,#3b82f6,0.045,2k_earth_daymap.jpg
 > 01_solar_system.bat
 ```
 <img width="1416" height="797" alt="image" src="https://github.com/user-attachments/assets/b50c35ac-1837-4c8f-bcaf-a2db188939aa" />
-
-
-
+```
 * **概要**: 太陽・8惑星・月・冥王星・ハレー彗星の実質量比と軌道要素（離心率・軌道傾斜角）を再現したモデルです。
 * **物理・可視化のポイント**:
   * 初期配置の最大軌道半径（`initial_max_r`）から太陽系全体をカバーする時空グリッドを自動生成。
