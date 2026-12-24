@@ -117,9 +117,9 @@ Earth,3.003e-06,0.0000426,1.0,0,0,0,1.0,0,#3b82f6,0.045,2k_earth_daymap.jpg
 
 ### 1. 太陽系シミュレーション（全天体・時空の歪み）
 ```console
-> solar_system.bat
+> 01_solar_system.bat
 ```
-<img width="1297" height="873" alt="01_solar_system" src="https://github.com/user-attachments/assets/24fb14d2-d3cc-450f-b944-5691f84994c0" />
+
 
 
 * **概要**: 太陽・8惑星・月・冥王星・ハレー彗星の実質量比と軌道要素（離心率・軌道傾斜角）を再現したモデルです。
