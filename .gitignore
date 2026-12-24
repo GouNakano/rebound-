@@ -7,7 +7,7 @@ Release/
 *.obj
 *.pdb
 *.ilk
-*.exe
+# *.exe
 *.tlog
 *.log
 *.ipch
