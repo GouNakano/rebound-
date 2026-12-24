@@ -4,5 +4,10 @@
     <LocalDebuggerCommandArguments>solar_system_pluto_halley.csv solar_system2.ini</LocalDebuggerCommandArguments>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
     <LocalDebuggerCommandArgumentsHistory>solar_system_pluto_halley.csv|galaxy.csv|galaxy.csv default.ini|solar_system_pluto_halley.csv solar_system.ini|solar_system_pluto_halley.csv solar_system2.ini|</LocalDebuggerCommandArgumentsHistory>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)/sample</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)/sample</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
 </Project>
