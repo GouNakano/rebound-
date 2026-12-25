@@ -116,7 +116,7 @@ function getBody(i, p, total) {
   if (bodies[i]) return bodies[i];
   const name = p.name, radius = p.disp_radius > 0 ? p.disp_radius : 0.03;
   const rawCol = (p.color || '').trim();
-  const isBH = (name.startsWith('BlackHole') || rawCol === '#000000');
+  const isBH =  p.is_blackhole;
   const isStar = (total > 30 && !isBH);
   const col = isBH ? 0xf97316 : (rawCol.startsWith('#') ? parseInt(rawCol.slice(1), 16) : 0xffaa00);
 

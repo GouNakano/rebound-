@@ -1,0 +1,1 @@
+rebound++ solar_system_lost_sun.csv solar_system_lost_sun.ini
