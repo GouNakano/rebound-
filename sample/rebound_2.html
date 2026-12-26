@@ -22,7 +22,7 @@
   <div id="status">Connecting...</div>
   <div id="sim-time" style="color:#38bdf8;">Time: 0年 0日 0分</div>
   <div id="focus-info" style="color:#4ade80;">Focus: Free (Solar System)</div>
-  <div style="margin-top:6px; color:#aaa; font-size:11px;">[0-9/Click] 追従 / [Z] 全体 / [P] 一時停止 / [C] 軌跡 / [L] ラベル / [G] 時空 / [X] 太陽消滅 / [Q] 終了</div>
+  <div style="margin-top:6px; color:#aaa; font-size:11px;">[0-9/Click] 追従 / [Z] 全体 / [P] 一時停止 / [C] 軌跡 / [L] ラベル / [G] 時空 / [Q] 終了</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -116,7 +116,7 @@ function getBody(i, p, total) {
   if (bodies[i]) return bodies[i];
   const name = p.name, radius = p.disp_radius > 0 ? p.disp_radius : 0.03;
   const rawCol = (p.color || '').trim();
-  const isBH =  p.is_blackhole;
+  const isBH = (name.startsWith('BlackHole') || rawCol === '#000000');
   const isStar = (total > 30 && !isBH);
   const col = isBH ? 0xf97316 : (rawCol.startsWith('#') ? parseInt(rawCol.slice(1), 16) : 0xffaa00);
 

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>REBOUND 3D Viewer</title>
+<title>REBOUND++ 3D Viewer</title>
 <style>
   body { margin: 0; overflow: hidden; background: #000; font-family: monospace; color: #fff; }
   #hud { position: fixed; top: 10px; left: 10px; z-index: 10; background: rgba(0,0,0,0.65); padding: 10px 14px; border: 1px solid #444; border-radius: 6px; font-size: 13px; line-height: 1.5; }
@@ -18,11 +18,11 @@
 </head>
 <body>
 <div id="hud">
-  <div><b>REBOUND 3D Viewer</b></div>
+  <div><b>REBOUND++ 3D Viewer</b></div>
   <div id="status">Connecting...</div>
   <div id="sim-time" style="color:#38bdf8;">Time: 0年 0日 0分</div>
   <div id="focus-info" style="color:#4ade80;">Focus: Free (Solar System)</div>
-  <div style="margin-top:6px; color:#aaa; font-size:11px;">[0-9/Click] 追従 / [Z] 全体 / [P] 一時停止 / [C] 軌跡 / [L] ラベル / [G] 時空 / [Q] 終了</div>
+  <div style="margin-top:6px; color:#aaa; font-size:11px;">[0-9/Click] 追従 / [Z] 全体 / [P] 一時停止 / [C] 軌跡 / [L] ラベル / [G] 時空 / [X] 太陽消滅 / [U] 現在値保存 / [Q] 終了</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -85,14 +85,15 @@ function updateGrid() {
   pos.needsUpdate = true; col.needsUpdate = true;
 }
 
-function makeLabel(text, col, r) {
+
+function makeLabel(text, col) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
   const ctx = c.getContext('2d'); ctx.font = 'bold 28px monospace'; ctx.textBaseline = 'middle';
   ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.lineWidth = 5; ctx.strokeText(text, 12, 32);
   ctx.fillStyle = '#' + col.toString(16).padStart(6, '0'); ctx.fillText(text, 12, 32);
   const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sp.center.set(0, 0.5); sp.scale.set(0.7, 0.175, 1); sp.position.set(r + 0.04, 0, 0); sp.renderOrder = 999;
+  sp.center.set(0, 0.5); sp.scale.set(0.7, 0.175, 1); sp.renderOrder = 999;
   return sp;
 }
 
@@ -116,21 +117,24 @@ function getBody(i, p, total) {
   if (bodies[i]) return bodies[i];
   const name = p.name, radius = p.disp_radius > 0 ? p.disp_radius : 0.03;
   const rawCol = (p.color || '').trim();
-  const isBH = (name.startsWith('BlackHole') || rawCol === '#000000');
-  const isStar = (total > 30 && !isBH);
+  const isBH = (p.is_blackhole == 1);
+  const isGalaxyStar = (total > 30 && !isBH);
+  const isSelfLuminous = (!isBH && (p.mass || 0) >= 0.5); // 恒星クラス以上は自己発光マテリアル
   const col = isBH ? 0xf97316 : (rawCol.startsWith('#') ? parseInt(rawCol.slice(1), 16) : 0xffaa00);
 
   let mat;
   if (isBH) mat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  else if (name === 'Sun' || isStar) mat = new THREE.MeshBasicMaterial({ color: isStar ? col : 0xffffff });
+  else if (isSelfLuminous || isGalaxyStar) mat = new THREE.MeshBasicMaterial({ color: isGalaxyStar ? col : 0xffffff });
   else mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 });
 
-  if (!isBH && !isStar && p.texture && p.texture.trim()) {
+  if (!isBH && !isGalaxyStar && p.texture && p.texture.trim()) {
     loader.load('/' + p.texture.trim(), (t) => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true; },
       undefined, () => { mat.color.setHex(col); mat.needsUpdate = true; });
-  } else if (!isBH && !isStar && name !== 'Sun') mat.color.setHex(col);
+  } else if (!isBH && !isGalaxyStar && !isSelfLuminous) {
+    mat.color.setHex(col);
+  }
 
-  const seg = isStar ? 8 : 32;
+  const seg = isGalaxyStar ? 8 : 32;
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, seg, seg), mat);
   mesh.rotation.x = Math.PI / 2;
   mesh.position.set(p.x, p.y, p.z);
@@ -149,10 +153,12 @@ function getBody(i, p, total) {
   if (listEl) listEl.style.color = '#' + col.toString(16).padStart(6, '0');
 
   let sp = null, line = null, arr = null;
-  if (!isStar) {
-    sp = makeLabel(name, col, radius);
-    if (name === 'Moon') { sp.center.set(0, 1.35); sp.scale.set(0.55, 0.14, 1); }
-    sp.visible = showLabels; mesh.add(sp);
+  if (!isGalaxyStar) {
+    sp = makeLabel(name, col);
+    sp.visible = showLabels;
+    sp.position.set(p.x + radius + 0.04, p.y, p.z);
+    scene.add(sp);
+
     arr = new Float32Array(MAX_TRAIL * 3);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3)); geo.setDrawRange(0, 0);
@@ -160,8 +166,7 @@ function getBody(i, p, total) {
     line.frustumCulled = false; line.visible = showTrails; scene.add(line);
   }
   return (bodies[i] = {
-    name, mass: p.mass || 0, isBH, radius, mesh, sp, line, arr, cnt: 0,
-    isEarth: name === 'Earth', initDone: false
+    name, mass: p.mass || 0, isBH, isGalaxyStar, radius, mesh, sp, line, arr, cnt: 0, initDone: false
   });
 }
 
@@ -191,12 +196,14 @@ evtSource.onmessage = (event) => {
   data.forEach((p, i) => {
     const b = getBody(i, p, data.length);
     b.mass = p.mass || 0;
-    if ((b.name === 'Sun' || i === 0) && b.mass <= 0) {
+
+    // 中心天体（i === 0）の質量消失を検知
+    if (i === 0 && b.mass <= 0) {
       if (vanishTime < 0) vanishTime = currentSimTime;
       if (b.mesh.visible) {
         b.mesh.visible = false; sunLight.intensity = 0.2;
         const el = document.getElementById('status');
-        el.textContent = 'SUN VANISHED! (Gravitational Wave Propagating)'; el.style.color = '#f87171';
+        el.textContent = 'PRIMARY VANISHED! (Gravitational Wave Propagating)'; el.style.color = '#f87171';
       }
     }
 
@@ -207,10 +214,13 @@ evtSource.onmessage = (event) => {
     }
 
     b.mesh.position.set(p.x, p.y, p.z);
+    if (b.sp) {
+      b.sp.position.set(p.x + b.radius + 0.04, p.y, p.z);
+    }
     b.initDone = true;
 
     if (i === 0) sunLight.position.set(p.x, p.y, p.z);
-    if (b.isEarth) b.mesh.rotation.y += 0.03;
+    if (!b.isBH && !b.isGalaxyStar) b.mesh.rotation.y += 0.015;
 
     if (b.line) {
       const c = b.cnt, arr = b.arr;
@@ -246,7 +256,7 @@ evtSource.onmessage = (event) => {
     const days = Math.floor(remAfterYr / (24 * 60));
     const mins = remAfterYr % (24 * 60);
     let timeText = `Time: ${yrs}年 ${days}日 ${mins}分`;
-    if (vanishTime >= 0) timeText += ` (太陽消滅後)`;
+    if (vanishTime >= 0) timeText += ` (消滅後)`;
     document.getElementById('sim-time').textContent = timeText;
   }
 };
@@ -258,22 +268,23 @@ evtSource.onerror = () => {
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k >= '0' && k <= '9') setFocus(Number(k));
-  else if (k === 'z') {
+  else if (k === 'z' || e.code === 'KeyZ') {
     focusIdx = -1; controls.target.set(0, 0, 0); camera.position.set(0, -0.01, 12); camera.up.set(0, 0, 1);
     document.getElementById('focus-info').textContent = 'Focus: Free (Solar System)';
     document.querySelectorAll('.body-item').forEach(el => el.classList.remove('active'));
-  } else if (k === 'p') {
+  } else if (k === 'p' || e.code === 'KeyP') {
     isPaused = !isPaused;
     if (isPaused) { document.getElementById('status').textContent = 'Paused (Press P to Resume)'; document.getElementById('status').style.color = '#facc15'; }
     else { resumed = true; document.getElementById('status').style.color = '#fff'; }
     fetch('/keyboard/80').catch(() => {});
-  } else if (k === 'c') {
+  } else if (k === 'c' || e.code === 'KeyC') {
     if (e.shiftKey) bodies.forEach(b => { if (b && b.line) { b.cnt = 0; b.line.geometry.setDrawRange(0, 0); } });
     else { showTrails = !showTrails; bodies.forEach(b => { if (b && b.line) b.line.visible = showTrails; }); }
-  } else if (k === 'l') { showLabels = !showLabels; bodies.forEach(b => { if (b && b.sp) b.sp.visible = showLabels; }); }
-  else if (k === 'g') { gridVisible = !gridVisible; if (gridMesh) gridMesh.visible = gridVisible; }
-  else if (k === 'x') { fetch('/vanish_sun').catch(() => {}); }
-  else if (k === 'q') {
+  } else if (k === 'l' || e.code === 'KeyL') { showLabels = !showLabels; bodies.forEach(b => { if (b && b.sp) b.sp.visible = showLabels; }); }
+  else if (k === 'g' || e.code === 'KeyG') { gridVisible = !gridVisible; if (gridMesh) gridMesh.visible = gridVisible; }
+  else if (k === 'x' || e.code === 'KeyX') { fetch('/vanish_sun').catch(() => {}); }
+  else if (k === 'u' || e.code === 'KeyU') { fetch('/keyboard/85').catch(() => {}); }
+  else if (k === 'q' || e.code === 'KeyQ') {
     isQuit = true;
     evtSource.close();
     document.getElementById('status').textContent = 'Simulation Stopped (Quit)';
@@ -295,5 +306,4 @@ window.addEventListener('resize', () => {
 </script>
 </body>
 </html>
-
 
