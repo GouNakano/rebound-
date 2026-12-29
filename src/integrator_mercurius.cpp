@@ -510,7 +510,7 @@ void Tintegrator::reb_mercurius_encounter_step(reb_simulation* const r, reb_inte
 
     // if only test particles encountered massive bodies, reset the
     // massive body coordinates to their post Kepler step state
-    if(mercurius->tponly_encounter)
+    if(mercurius->tponly_encounter > 0)
     {
         for (size_t i=1;i<mercurius->encounter_N_active;i++)
         {

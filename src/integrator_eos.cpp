@@ -108,7 +108,8 @@ void Tintegrator::reb_integrator_eos_interaction_shell0(reb_simulation* r, doubl
     r->gravity_ignore_terms = REB_GRAVITY_IGNORE_TERMS_INVOLVING_0;
     r->gravity = REB_GRAVITY_BASIC;
     simulation.reb_simulation_update_acceleration();
-    if (v!=0.){
+    if (v!=0.)
+    {
         Tgravity::reb_gravity_basic_calculate_and_apply_jerk(r,v);
     }
     // Apply acceleration (jerk already applied)
@@ -587,7 +588,7 @@ void Tintegrator::reb_integrator_eos_step(reb_simulation* r, void* state)
     {
         simulation.reb_simulation_warning("EOS only supports the BASIC gravity routine.");
     }
-    if (r->N_var)
+    if (r->N_var > 0)
     {
         // TODO Variational equations no longer working.
         simulation.reb_simulation_warning("Variational particles/MEGNO in EOS no longer supported since REBOUND version 5.");

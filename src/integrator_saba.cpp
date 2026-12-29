@@ -322,7 +322,7 @@ void Tintegrator::reb_integrator_saba_step(reb_simulation* const r, void* state)
     if (type >= 0x100)
     { 
         // Correctors on
-        if (r->is_synchronized != 0)
+        if (r->is_synchronized > 0)
         {
             Tintegrator::reb_saba_corrector_step(r, saba, reb_saba_cc[type%0x100]);
         }
@@ -378,7 +378,8 @@ void Tintegrator::reb_integrator_saba_step(reb_simulation* const r, void* state)
         }
         {
             int i = j;
-            if (j>(stages-1)/2){
+            if (j>(stages-1)/2)
+            {
                 i = stages-j-1;
             }
             Ttransformations::reb_transformations_jacobi_to_inertial_pos(r->particles.data(), saba->get_p_jh().data(), r->particles.data(), N, N);
@@ -423,12 +424,22 @@ void Tintegrator::reb_integrator_saba_synchronize(reb_simulation* const r, void*
         { 
             // correctors on
             // Drift already done, just need corrector
-            reb_saba_corrector_step(r, saba, reb_saba_cc[type%0x100]);
+            const size_t idx = static_cast<size_t>(type % 0x100);
+            if (idx < std::size(reb_saba_cc))
+            {
+                reb_saba_corrector_step(r, saba, reb_saba_cc[idx]);
+            }
         }
         else
         {
-            Tintegrator::reb_integrator_whfast_kepler_step(r, saba->get_p_jh().data(), REB_INTEGRATOR_WHFAST_COORDINATES_JACOBI, reb_saba_c[type%0x100][0]*r->dt);
-            Tintegrator::reb_integrator_whfast_com_step(r, saba->get_p_jh().data(), reb_saba_c[type%0x100][0]*r->dt);
+            const size_t idx = static_cast<size_t>(type % 0x100);
+
+            if (idx < std::size(reb_saba_c))
+            {
+                const double dt_step = reb_saba_c[idx][0] * r->dt;
+                Tintegrator::reb_integrator_whfast_kepler_step(r, saba->get_p_jh().data(), REB_INTEGRATOR_WHFAST_COORDINATES_JACOBI, dt_step);
+                Tintegrator::reb_integrator_whfast_com_step(r, saba->get_p_jh().data(), dt_step);
+            }
         }
         Ttransformations::reb_transformations_jacobi_to_inertial_posvel(r->particles.data(), saba->get_p_jh().data(), r->particles.data(), N, N);
         if (saba->keep_unsynchronized)
