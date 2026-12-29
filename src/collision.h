@@ -31,8 +31,7 @@ class Tcollision
 public:
 	// halts a simulation when a collision occurs
 	static REB_COLLISION_RESOLVE_OUTCOME reb_collision_resolve_halt(reb_simulation* const r, reb_collision c);
-	// Resolve collision by merging two particles into one.
-	static REB_COLLISION_RESOLVE_OUTCOME reb_collision_resolve_hardsphere(reb_simulation* const r, reb_collision c);
+
 	// Resolve collision by merging two particles into one.
 	static REB_COLLISION_RESOLVE_OUTCOME reb_collision_resolve_merge(reb_simulation* const r, reb_collision c);
 	/**

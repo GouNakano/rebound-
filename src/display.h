@@ -44,14 +44,4 @@ public:
     void setIsValid(bool val) { isValid = val; }
 };
 
-class reb_simulation;
-
-class Tdisplay
-{
-private:
-    static void reb_display_set_default_view(reb_simulation* const r, reb_display_settings& s);
-//public:
-//    static void reb_display_settings_init(reb_simulation* r, reb_display_settings& s);
-};
-
 #endif

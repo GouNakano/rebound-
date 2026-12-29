@@ -27,27 +27,18 @@
 
  // Functions for Frequency Analysis, MFT, FMFT
 enum REB_FREQUENCY_ANALYSIS_TYPE {
-    REB_FREQUENCY_ANALYSIS_MFT = 0,
-    REB_FREQUENCY_ANALYSIS_FMFT = 1,
+    REB_FREQUENCY_ANALYSIS_MFT   = 0,
+    REB_FREQUENCY_ANALYSIS_FMFT  = 1,
     REB_FREQUENCY_ANALYSIS_FMFT2 = 2,
 };
 
 class Tfrequency
 {
 private:
-    static void   window(double* x, double* y, double* xdata, double* ydata, size_t ndata);
-    static void   power(double* powsd, double* x, double* y, size_t ndata);
-    static void   four1(double* data, size_t n);
-    static double bracket(double* powsd, size_t ndata);
-    static double golden(double centerf, double width, double* x, double* y, size_t ndata);
-    static void   phifun(double* xphi, double* yphi, double freq, double* xdata, double* ydata, size_t n);
-    static double phisqr(double freq, double* xdata, double* ydata, size_t ndata);
-    static void   amph(double* amp, double* phase, double freq, double* xdata, double* ydata, size_t ndata);
-    static void   sort3(size_t n, double* ra, double* rb, double* rc, double* rd);
-    //static int    compare_amp(const void* a, const void* b);
-public:
-    // Returns 0 on success
-    static int reb_frequency_analysis(double* output, size_t nfreq, double minfreq, double maxfreq, enum REB_FREQUENCY_ANALYSIS_TYPE type, double* input, size_t ndata);
+    static void  window(double* x, double* y, double* xdata, double* ydata, size_t ndata);
+    static void  power(double* powsd, double* x, double* y, size_t ndata);
+    static void  four1(double* data, size_t n);
+    static void  phifun(double* xphi, double* yphi, double freq, double* xdata, double* ydata, size_t n);
 };
 
 #endif // _FMFT_H
