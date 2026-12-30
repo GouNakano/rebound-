@@ -35,7 +35,7 @@
 
 // reb_vec3d manipulation functions
 
-reb_vec3d Treb_vec3d::reb_vec3d_mul(const reb_vec3d v, const double s)
+reb_vec3d Treb_vec3d::reb_vec3d_mul(const reb_vec3d& v, const double s)
 {
     reb_vec3d nv = {
        s*v.x,
@@ -45,7 +45,7 @@ reb_vec3d Treb_vec3d::reb_vec3d_mul(const reb_vec3d v, const double s)
     return nv;
 }
 
-reb_vec3d Treb_vec3d::reb_vec3d_add(const reb_vec3d v, const reb_vec3d w)
+reb_vec3d Treb_vec3d::reb_vec3d_add(const reb_vec3d& v, const reb_vec3d& w)
 {
     reb_vec3d nv = {
        v.x + w.x,
@@ -55,7 +55,7 @@ reb_vec3d Treb_vec3d::reb_vec3d_add(const reb_vec3d v, const reb_vec3d w)
     return nv;
 }
 
-reb_vec3d Treb_vec3d::reb_vec3d_cross(const reb_vec3d a, const reb_vec3d b)
+reb_vec3d Treb_vec3d::reb_vec3d_cross(const reb_vec3d& a, const reb_vec3d& b)
 {
     reb_vec3d c = {
         a.y*b.z - a.z*b.y,
@@ -65,24 +65,24 @@ reb_vec3d Treb_vec3d::reb_vec3d_cross(const reb_vec3d a, const reb_vec3d b)
     return c;
 }
 
-double Treb_vec3d::reb_vec3d_dot(const reb_vec3d a, const reb_vec3d b)
+double Treb_vec3d::reb_vec3d_dot(const reb_vec3d& a, const reb_vec3d& b)
 {
     return a.x*b.x + a.y*b.y + a.z*b.z;
 }
 
-double Treb_vec3d::reb_vec3d_length_squared(const reb_vec3d v)
+double Treb_vec3d::reb_vec3d_length_squared(const reb_vec3d& v)
 {
     return reb_vec3d_dot(v, v);
 }
 
-reb_vec3d Treb_vec3d::reb_vec3d_normalize(const reb_vec3d v)
+reb_vec3d Treb_vec3d::reb_vec3d_normalize(const reb_vec3d& v)
 {
     return reb_vec3d_mul(v, 1./sqrt(reb_vec3d_length_squared(v)));
 }
 
 // reb_rotation manipulation functions 
 
-reb_vec3d Treb_rotation::reb_rotation_imag(const reb_rotation q)
+reb_vec3d Treb_rotation::reb_rotation_imag(const reb_rotation& q)
 {
     reb_vec3d i = {
         q.ix,
@@ -92,7 +92,7 @@ reb_vec3d Treb_rotation::reb_rotation_imag(const reb_rotation q)
     return i;
 }
 
-reb_rotation Treb_rotation::reb_rotation_mul(const reb_rotation p, const reb_rotation q)
+reb_rotation Treb_rotation::reb_rotation_mul(const reb_rotation& p, const reb_rotation& q)
 {
     // v_rot = p * ( q * v)
     reb_rotation r = {
@@ -104,25 +104,25 @@ reb_rotation Treb_rotation::reb_rotation_mul(const reb_rotation p, const reb_rot
     return r;
 }
 
-double Treb_rotation::reb_rotation_length_squared(const reb_rotation q)
+double Treb_rotation::reb_rotation_length_squared(const reb_rotation& q)
 {
     return q.r*q.r + q.ix*q.ix + q.iy*q.iy + q.iz*q.iz;
 }
 
-reb_rotation Treb_rotation::reb_rotation_conjugate(const reb_rotation q)
+reb_rotation Treb_rotation::reb_rotation_conjugate(const reb_rotation& q)
 {
     reb_rotation c = { -q.ix, -q.iy, -q.iz,  q.r };
     return c;
 }
 
-reb_rotation Treb_rotation::reb_rotation_normalize(const reb_rotation q)
+reb_rotation Treb_rotation::reb_rotation_normalize(const reb_rotation& q)
 {
     double l = 1./sqrt(Treb_rotation::reb_rotation_length_squared(q));
     reb_rotation n = { q.ix*l, q.iy*l, q.iz*l, q.r*l };
     return n;
 }
 
-reb_rotation Treb_rotation::reb_rotation_inverse(const reb_rotation q)
+reb_rotation Treb_rotation::reb_rotation_inverse(const reb_rotation& q)
 {
     reb_rotation c = reb_rotation_conjugate(q);
     double rl2 = 1./ Treb_rotation::reb_rotation_length_squared(q);
@@ -135,23 +135,15 @@ reb_rotation Treb_rotation::reb_rotation_inverse(const reb_rotation q)
 
 // Object rotation functions
 
-reb_vec3d Treb_vec3d::reb_vec3d_rotate(reb_vec3d v, const reb_rotation q)
-{
-    // Returns a copy
-    reb_vec3d r = v;
-    reb_vec3d_irotate(&r, q);
-    return r;
-}
-
-void Treb_vec3d::reb_vec3d_irotate(reb_vec3d* v, const reb_rotation q)
+void Treb_vec3d::reb_vec3d_irotate(reb_vec3d& v, const reb_rotation& q)
 {
     // Rotates vector in place
     reb_vec3d imag = Treb_rotation::reb_rotation_imag(q);
-    reb_vec3d t = Treb_vec3d::reb_vec3d_mul(Treb_vec3d::reb_vec3d_cross(imag,*v), 2);
-    reb_vec3d res = Treb_vec3d::reb_vec3d_add(*v, Treb_vec3d::reb_vec3d_add(Treb_vec3d::reb_vec3d_mul(t, q.r), Treb_vec3d::reb_vec3d_cross(imag, t)));
-    v->x = res.x;
-    v->y = res.y;
-    v->z = res.z;
+    reb_vec3d t = Treb_vec3d::reb_vec3d_mul(Treb_vec3d::reb_vec3d_cross(imag,v), 2);
+    reb_vec3d res = Treb_vec3d::reb_vec3d_add(v, Treb_vec3d::reb_vec3d_add(Treb_vec3d::reb_vec3d_mul(t, q.r), Treb_vec3d::reb_vec3d_cross(imag, t)));
+    v.x = res.x;
+    v.y = res.y;
+    v.z = res.z;
 }
 
 // Alternate ways of initializing rotation
@@ -162,7 +154,7 @@ reb_rotation Treb_rotation::reb_rotation_identity()
     return q;
 }
 
-reb_rotation Treb_rotation::reb_rotation_init_from_to_reduced(const reb_vec3d from, const reb_vec3d to)
+reb_rotation Treb_rotation::reb_rotation_init_from_to_reduced(const reb_vec3d& from, const reb_vec3d& to)
 {
     // Internal use only
     reb_vec3d half = {from.x+to.x, from.y+to.y, from.z+to.z};
@@ -173,7 +165,7 @@ reb_rotation Treb_rotation::reb_rotation_init_from_to_reduced(const reb_vec3d fr
     return q;
 }
 
-reb_rotation Treb_rotation::reb_rotation_init_from_to(reb_vec3d from, reb_vec3d to)
+reb_rotation Treb_rotation::reb_rotation_init_from_to(reb_vec3d& from, reb_vec3d& to)
 {
     from = Treb_vec3d::reb_vec3d_normalize(from);
     to = Treb_vec3d::reb_vec3d_normalize(to);
@@ -218,7 +210,7 @@ reb_rotation Treb_rotation::reb_rotation_init_from_to(reb_vec3d from, reb_vec3d 
     return Treb_rotation::reb_rotation_mul(reb_rotation_init_from_to_reduced(from, half), reb_rotation_init_from_to_reduced(half, to));
 }
 
-reb_rotation Treb_rotation::reb_rotation_init_angle_axis(const double angle, reb_vec3d axis)
+reb_rotation Treb_rotation::reb_rotation_init_angle_axis(const double angle, reb_vec3d& axis)
 {
     axis = Treb_vec3d::reb_vec3d_normalize(axis);
     double cos2 = cos(angle/2.0);
@@ -228,7 +220,7 @@ reb_rotation Treb_rotation::reb_rotation_init_angle_axis(const double angle, reb
     return q;
 }
 
-reb_rotation Treb_rotation::reb_rotation_init_to_new_axes(reb_vec3d newz, reb_vec3d newx)
+reb_rotation Treb_rotation::reb_rotation_init_to_new_axes(reb_vec3d& newz, reb_vec3d& newx)
 {
     double dotprod = Treb_vec3d::reb_vec3d_dot(newz, newx);
     newz = Treb_vec3d::reb_vec3d_normalize(newz);
@@ -236,7 +228,7 @@ reb_rotation Treb_rotation::reb_rotation_init_to_new_axes(reb_vec3d newz, reb_ve
     reb_vec3d z = {0.0, 0.0, 1.0};
     reb_rotation q1 = reb_rotation_init_from_to(newz, z);
     reb_vec3d x = {1.0, 0.0, 0.0};
-    Treb_vec3d::reb_vec3d_irotate(&newx, q1); // need to rotate newx to what it would be after the first rotation
+    Treb_vec3d::reb_vec3d_irotate(newx, q1); // need to rotate newx to what it would be after the first rotation
     reb_rotation q2 = reb_rotation_init_from_to(newx, x);
     return reb_rotation_mul(q2, q1);
 }
@@ -300,7 +292,7 @@ void Treb_rotation::reb_rotation_to_orbital(reb_rotation q, double* Omega, doubl
 #define QUATERNION_EPS 1e-4 // enough for visualizations
 
 
-reb_rotation Treb_rotation::reb_rotation_slerp(reb_rotation q1, reb_rotation q2, double t)
+reb_rotation Treb_rotation::reb_rotation_slerp(reb_rotation& q1, reb_rotation& q2, double t)
 {
     // Based on http://www.euclideanspace.com/maths/algebra/realNormedAlgebra/quaternions/slerp/index.htm
     reb_rotation result;
@@ -349,7 +341,7 @@ reb_mat4df Treb_mat4df::reb_mat4df_identity()
     return i;
 }
 
-reb_mat4df Treb_mat4df::reb_mat4df_scale(reb_mat4df m, float x, float y, float z)
+reb_mat4df Treb_mat4df::reb_mat4df_scale(reb_mat4df& m, float x, float y, float z)
 {
     reb_mat4df nm = m;
     for(int j=0;j<4;j++){
@@ -360,7 +352,7 @@ reb_mat4df Treb_mat4df::reb_mat4df_scale(reb_mat4df m, float x, float y, float z
     return nm;
 }
 
-void Treb_mat4df::reb_mat4df_print(reb_mat4df m)
+void Treb_mat4df::reb_mat4df_print(reb_mat4df& m)
 {
     std::print("\n");
     for(int i=0;i<4;i++)
@@ -374,7 +366,7 @@ void Treb_mat4df::reb_mat4df_print(reb_mat4df m)
     std::print("\n");
 }
 
-int Treb_mat4df::reb_mat4df_eq(reb_mat4df A, reb_mat4df B)
+int Treb_mat4df::reb_mat4df_eq(reb_mat4df& A, reb_mat4df& B)
 {
     for(int j=0;j<16;j++)
     {
@@ -386,7 +378,7 @@ int Treb_mat4df::reb_mat4df_eq(reb_mat4df A, reb_mat4df B)
     return 1;
 }
 
-reb_vec3df Treb_mat4df::reb_mat4df_get_scale(reb_mat4df m)
+reb_vec3df Treb_mat4df::reb_mat4df_get_scale(reb_mat4df& m)
 {
     reb_vec3df s = {
         .x = sqrtf(m.m[0]*m.m[0] + m.m[4]*m.m[4] + m.m[8]*m.m[8]),
@@ -396,7 +388,7 @@ reb_vec3df Treb_mat4df::reb_mat4df_get_scale(reb_mat4df m)
     return s;
 }
 
-reb_mat4df Treb_mat4df::reb_mat4df_translate(reb_mat4df m, float x, float y, float z)
+reb_mat4df Treb_mat4df::reb_mat4df_translate(reb_mat4df& m, float x, float y, float z)
 {
     reb_mat4df nm = m;
     nm.m[3+4*0] += x*m.m[0+4*0] + y*m.m[1+4*0] + z*m.m[2+4*0];
@@ -405,7 +397,7 @@ reb_mat4df Treb_mat4df::reb_mat4df_translate(reb_mat4df m, float x, float y, flo
     return nm;
 }
 
-reb_mat4df Treb_mat4df::reb_mat4df_multiply(reb_mat4df A, reb_mat4df B)
+reb_mat4df Treb_mat4df::reb_mat4df_multiply(reb_mat4df& A, reb_mat4df& B)
 {
     reb_mat4df C = {0};
     for (int i = 0;i < 4;i++)
@@ -422,7 +414,7 @@ reb_mat4df Treb_mat4df::reb_mat4df_multiply(reb_mat4df A, reb_mat4df B)
     return C;
 }
 
-reb_mat4df Treb_rotation::reb_rotation_to_mat4df(reb_rotation A)
+reb_mat4df Treb_rotation::reb_rotation_to_mat4df(reb_rotation& A)
 {
     reb_mat4df m;
     float xx = (float)A.ix * (float)A.ix; float xy = (float)A.ix * (float)A.iy; float xz = (float)A.ix * (float)A.iz;

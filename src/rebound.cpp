@@ -34,6 +34,8 @@ const char* reb_build_str = __DATE__ " " __TIME__;
 const char* reb_version_str = "5.2.1";
 const char* reb_githash_str = STRINGIFY(GITHASH);
 
+volatile sig_atomic_t reb_sigint;
+
 void Trebound::reb_exit(const char* const msg)
 {
     std::vector<std::vector<char>> empty_messages;
@@ -43,7 +45,7 @@ void Trebound::reb_exit(const char* const msg)
 
 void Trebound::reb_message(std::vector<std::vector<char>>& messages, int save_messages, REB_MESSAGE_TYPE type, const char* const msg)
 {
-    if (!save_messages || messages.empty())
+    if (save_messages == 0 || messages.empty() == true)
     {
         std::println(stderr, "");
         switch (type)
@@ -102,7 +104,6 @@ void Trebound::reb_message(std::vector<std::vector<char>>& messages, int save_me
     }
 }
 
-volatile sig_atomic_t reb_sigint;
 
 //
 void Trebound::reb_sigint_handler(int signum)
