@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <csignal>
 #include <vector>
+#include <print>
 
 #include "rebound.h"
 #include "rebound_internal.h"
@@ -44,23 +45,23 @@ void Trebound::reb_message(std::vector<std::vector<char>>& messages, int save_me
 {
     if (!save_messages || messages.empty())
     {
-        fprintf(stderr, "\n");
+        std::println(stderr, "");
         switch (type)
         {
             case REB_MESSAGE_TYPE_INFO:
             {
-                fprintf(stderr, REB_STR_BOLD "REBOUND Message!" REB_STR_RESET);
+                std::print(stderr, REB_STR_BOLD "REBOUND Message!" REB_STR_RESET);
                 break;
             }
             case REB_MESSAGE_TYPE_WARNING:
             {
                 if (isatty(STDERR_FILENO))
                 {
-                    fprintf(stderr, REB_STR_YELLOW_BOLD "Warning!" REB_STR_RESET);
+                    std::print(stderr, REB_STR_YELLOW_BOLD "Warning!" REB_STR_RESET);
                 }
                 else
                 {
-                    fprintf(stderr, "Warning!");
+                    std::print(stderr, "Warning!");
                 }
                 break;
             }
@@ -68,16 +69,16 @@ void Trebound::reb_message(std::vector<std::vector<char>>& messages, int save_me
             {
                 if (isatty(STDERR_FILENO))
                 {
-                    fprintf(stderr, REB_STR_RED_BOLD "Error!" REB_STR_RESET);
+                    std::print(stderr, REB_STR_RED_BOLD "Error!" REB_STR_RESET);
                 }
                 else
                 {
-                    fprintf(stderr, "Error!");
+                    std::print(stderr, "Error!");
                 }
                 break;
             }
         }
-        fprintf(stderr, " %s\n", msg);
+        std::println(stderr, "{}",msg);
     }
     else
     {
@@ -91,18 +92,13 @@ void Trebound::reb_message(std::vector<std::vector<char>>& messages, int save_me
         }
         if (n == reb_messages_max_N)
         {
-            messages[0].clear();
-            for (size_t i = 0; i < reb_messages_max_N - 1; i++)
-            {
-                messages[i] = messages[i + 1];
-            }
-            messages[reb_messages_max_N - 1][0] = '\0';
-            n = reb_messages_max_N - 1;
+            messages.erase(messages.begin());
+            messages.resize(reb_messages_max_N);
         }
-        messages[n].resize(reb_string_size_max);
+        messages[n].resize(reb_string_size_max,0);
         messages[n][0] = (char)type;
-        strncpy(messages[n].data() + 1, msg, reb_string_size_max - 2);
-        messages[n][reb_string_size_max - 1] = '\0';
+
+        std::copy_n(std::string_view(msg).begin(), reb_string_size_max - 2, messages[n].begin() + 1);
     }
 }
 
