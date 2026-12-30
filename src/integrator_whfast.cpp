@@ -37,9 +37,9 @@
 #include "whfast.h"
 #include "integrator.h"
 
-extern const struct reb_binarydata_field_descriptor reb_integrator_whfast_field_descriptor_list[];
+extern const reb_binarydata_field_descriptor reb_integrator_whfast_field_descriptor_list[];
 
-const struct reb_integrator reb_integrator_whfast = {
+const reb_integrator reb_integrator_whfast = {
     .documentation =
     "WHFast is an implementation of the symplectic [Wisdom & Holman (1991)] integrator. " 
     "It is the best choice for systems in which there is a dominant central object and perturbations to the Keplerian orbits are small. "
@@ -65,41 +65,41 @@ const struct reb_integrator reb_integrator_whfast = {
     .field_descriptor_list = reb_integrator_whfast_field_descriptor_list,
 };
 
-const struct reb_binarydata_field_descriptor reb_integrator_whfast_field_descriptor_list[] = {
+const reb_binarydata_field_descriptor reb_integrator_whfast_field_descriptor_list[] = {
     { "This flag sets the order of the symplectic corrector in the WHFast integrator. "
         "By default, the symplectic correctors are turned off (=0). For high "
         "accuracy simulation set this value to 11 or 17. For more details read "
         "Rein and Tamayo (2015). ",
-        REB_UINT,       "corrector",          offsetof(struct reb_integrator_whfast_state, corrector), 0, 0, 0},
+        REB_UINT,       "corrector",          offsetof(reb_integrator_whfast_state, corrector), 0, 0, 0},
     { "If this flag is set to 1 (default) particle positions and velocities are "
         "always synchronized and particles can be modified between timesteps. "
         "If this flag is set to 0, the speed and accuracy of WHFast improve. "
         "However, one needs to make sure to call synchronize before an output is "
         "required or before particles are modified. Read the iPython tutorial "
         "on advanced WHFast usage to learn more.",
-        REB_UINT,        "safe_mode",          offsetof(struct reb_integrator_whfast_state, safe_mode), 0, 0, 0},
+        REB_UINT,        "safe_mode",          offsetof(reb_integrator_whfast_state, safe_mode), 0, 0, 0},
     { "This option chooses the internal coordinate system that WHFast is using for "
         "splitting the Keplerian from the Interaction and Jump parts. "
         "By default, it uses JACOBI coordinates. See Rein & Tamayo 2019 and "
         "Hernandez & Dehnen (2017) for more information.",
-        REB_INT,         "coordinates",        offsetof(struct reb_integrator_whfast_state, coordinates), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_WHFAST_COORDINATES) },
+        REB_INT,         "coordinates",        offsetof(reb_integrator_whfast_state, coordinates), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_WHFAST_COORDINATES) },
     { "This flag chooses the second correctors (C2 of Wisdom et al 1996)."
         " By default, the second symplectic correctors are turned off (=0). "
         " Set to 1 to turn them on. ",
-        REB_UINT,        "corrector2",         offsetof(struct reb_integrator_whfast_state, corrector2), 0, 0, 0},
+        REB_UINT,        "corrector2",         offsetof(reb_integrator_whfast_state, corrector2), 0, 0, 0},
     { "This flag chooses the kernel. The default is DEFAULT which corresponds "
         "to the normal 2nd order WH kernel (i.e. a standard kick step). "
         "See Rein, Tamayo & Brown 2019 for details and references. ",
-        REB_INT,         "kernel",             offsetof(struct reb_integrator_whfast_state, kernel), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_WHFAST_KERNEL)},
+        REB_INT,         "kernel",             offsetof(reb_integrator_whfast_state, kernel), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_WHFAST_KERNEL)},
     { "By default the keep_unsynchronized flag is 0. If set to 1 synchronization of the "
         "simulation is done on a copy of the particle data. This allows "
         "the simulation to continue integrating as if the simulation "
         "were never synchronized. This allows for bit-wise reproducibility "
         "in long term simulations.",
-        REB_UINT,        "keep_unsynchronized",offsetof(struct reb_integrator_whfast_state, keep_unsynchronized), 0, 0, 0},
+        REB_UINT,        "keep_unsynchronized",offsetof(reb_integrator_whfast_state, keep_unsynchronized), 0, 0, 0},
     // Internal variables
-    { "", REB_POINTER,     "p_jh",               offsetof(struct reb_integrator_whfast_state, p_jh), offsetof(struct reb_integrator_whfast_state, N_allocated), sizeof(reb_particle), 0},
-    { "", REB_POINTER,     "p_jh_var",           offsetof(struct reb_integrator_whfast_state, p_jh_var), offsetof(struct reb_integrator_whfast_state, N_allocated_var), sizeof(reb_particle), 0},
+    { "", REB_POINTER,     "p_jh",               offsetof(reb_integrator_whfast_state, p_jh), offsetof(reb_integrator_whfast_state, N_allocated), sizeof(reb_particle), 0},
+    { "", REB_POINTER,     "p_jh_var",           offsetof(reb_integrator_whfast_state, p_jh_var), offsetof(reb_integrator_whfast_state, N_allocated_var), sizeof(reb_particle), 0},
     { 0 }, // Null terminated list
 };
 
@@ -585,7 +585,7 @@ void Tintegrator::reb_integrator_whfast_interaction_step(reb_simulation* const r
         }
     };
 }
-void Tintegrator::reb_integrator_whfast_jump_step(const reb_simulation* const r, struct reb_integrator_whfast_state* whfast, const double _dt)
+void Tintegrator::reb_integrator_whfast_jump_step(const reb_simulation* const r, reb_integrator_whfast_state* whfast, const double _dt)
 {
     reb_particle* const p_h = whfast->p_jh.data();
     const size_t N = r->N;

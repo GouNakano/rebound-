@@ -50,8 +50,8 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                             }
                             size_t ip = map.size() > 0 ? map[i] : i;
                             reb_particle p1 = particles[ip];
-                            struct reb_vec6d gborig = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
-                            struct reb_vec6d gb = gborig;
+                            reb_vec6d gborig = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
+                            reb_vec6d gb = gborig;
                             // Precalculate shifted position 
                             gb.x += p1.x;
                             gb.y += p1.y;
@@ -216,7 +216,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                     return;
                 }
                 reb_particle p1 = particles[i];
-                struct reb_collision collision_nearest;
+                reb_collision collision_nearest;
                 collision_nearest.p1 = i;
                 collision_nearest.p2 = SIZE_MAX;
                 double p1_r = p1.r;
@@ -228,8 +228,8 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                         for (int gbz=-N_ghost_zcol; gbz<=N_ghost_zcol; gbz++)
                         {
                             // Calculated shifted position (for speedup). 
-                            struct reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
-                            struct reb_vec6d gbunmod = gb;
+                            reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
+                            reb_vec6d gbunmod = gb;
                             gb.x += p1.x; 
                             gb.y += p1.y; 
                             gb.z += p1.z; 
@@ -284,7 +284,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                     return;
                 }
                 reb_particle p1 = particles[i];
-                struct reb_collision collision_nearest;
+                reb_collision collision_nearest;
                 collision_nearest.p1 = i;
                 collision_nearest.p2 = SIZE_MAX;
                 double p1_r = p1.r;
@@ -298,8 +298,8 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                         for (int gbz=-N_ghost_zcol; gbz<=N_ghost_zcol; gbz++)
                         {
                             // Calculated shifted position (for speedup). 
-                            struct reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
-                            struct reb_vec6d gbunmod = gb;
+                            reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
+                            reb_vec6d gbunmod = gb;
                             gb.x += p1.x; 
                             gb.y += p1.y; 
                             gb.z += p1.z; 
@@ -357,7 +357,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
 
     for (size_t i=0;i<r->N_collisions;i++)
     {
-        struct reb_collision c = r->collisions[i];
+        reb_collision c = r->collisions[i];
         if (c.p1 != SIZE_MAX && c.p2 != SIZE_MAX)
         {
             // Resolve collision

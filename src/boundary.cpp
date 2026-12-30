@@ -232,7 +232,7 @@ reb_vec6d Treb_boundary::reb_boundary_get_ghostbox(reb_simulation* const r, int 
         }
         case REB_BOUNDARY_PERIODIC:
         {
-            struct reb_vec6d gb;
+            reb_vec6d gb;
             gb.x = boxsize.x*(double)i;
             gb.y = boxsize.y*(double)j;
             gb.z = boxsize.z*(double)k;

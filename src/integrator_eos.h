@@ -22,7 +22,7 @@
 #ifndef _INTEGRATOR_EOS_H
 #define _INTEGRATOR_EOS_H
 
-extern const struct reb_integrator reb_integrator_eos;
+extern const reb_integrator reb_integrator_eos;
 
 // Available methods for EOS Integrator
 enum REB_INTEGRATOR_EOS_TYPE {

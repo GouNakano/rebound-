@@ -105,7 +105,7 @@ void Tintegrator::reb_integrator_mercurius_free(void* p)
     delete mercurius;
 }
 
-//void reb_integrator_mercurius_calculate_acceleration_mode_wh(struct reb_simulation* r);
+//void reb_integrator_mercurius_calculate_acceleration_mode_wh(reb_simulation* r);
 double Tintegrator::reb_integrator_mercurius_L_mercury(const reb_simulation* const r, double d, double dcrit)
 {
     // This is the changeover function used by the Mercury integrator.

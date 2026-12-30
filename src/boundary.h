@@ -43,7 +43,7 @@ public:
 	* @param j Index in y direction.
 	* @param k Index in z direction.
 	*/
-	static struct reb_vec6d reb_boundary_get_ghostbox(reb_simulation* const r, int i, int j, int k);
+	static reb_vec6d reb_boundary_get_ghostbox(reb_simulation* const r, int i, int j, int k);
 
 	/**
 	* @details Return 1 if a particle is in the box, 0 otherwise.

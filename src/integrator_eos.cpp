@@ -42,22 +42,22 @@ const reb_integrator reb_integrator_eos = {
     "\n\n"
     "[Rein (2019)]: https://ui.adsabs.harvard.edu/abs/2020MNRAS.492.5413R/abstract\n"
     ,
-    .step = Tintegrator::reb_integrator_eos_step,
+    .step        = Tintegrator::reb_integrator_eos_step,
     .synchronize = Tintegrator::reb_integrator_eos_synchronize,
-    .create = Tintegrator::reb_integrator_eos_create,
-    .free = Tintegrator::reb_integrator_eos_free,
+    .create      = Tintegrator::reb_integrator_eos_create,
+    .free        = Tintegrator::reb_integrator_eos_free,
     .field_descriptor_list = reb_integrator_eos_field_descriptor_list,
 };
 
 const reb_binarydata_field_descriptor reb_integrator_eos_field_descriptor_list[] = {
     { "Outer operator splitting scheme",
-        REB_INT,         "phi0",                  offsetof(struct reb_integrator_eos_state, phi0), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_EOS_TYPE)},
+        REB_INT,         "phi0",                  offsetof(reb_integrator_eos_state, phi0), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_EOS_TYPE)},
     { "Inner operator splitting scheme", 
-        REB_INT,         "phi1",                  offsetof(struct reb_integrator_eos_state, phi1), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_EOS_TYPE)},
+        REB_INT,         "phi1",                  offsetof(reb_integrator_eos_state, phi1), 0, 0, REB_GENERATE_ENUM_DESCRIPTORS(REB_INTEGRATOR_EOS_TYPE)},
     { "Number of sub-timesteps. Default: 2.",
-        REB_UINT,        "n",                     offsetof(struct reb_integrator_eos_state, n), 0, 0, 0},
+        REB_UINT,        "n",                     offsetof(reb_integrator_eos_state, n), 0, 0, 0},
     { "If set to 0, always combine drift steps at the beginning and end of `phi0`. If set to 1, `n` needs to be bigger than 1.", 
-        REB_UINT,        "safe_mode",             offsetof(struct reb_integrator_eos_state, safe_mode), 0, 0, 0},
+        REB_UINT,        "safe_mode",             offsetof(reb_integrator_eos_state, safe_mode), 0, 0, 0},
     { 0 }, // Null terminated list
 };
 // The following function creates a new EOS integrator state. It allocates memory for the state structure, initializes its fields with default values, and returns a pointer to the newly created state. The function is defined as static to limit its scope to this file.

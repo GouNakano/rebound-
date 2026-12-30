@@ -87,7 +87,7 @@ void Tgravity::reb_gravity_tree_calculate_acceleration(reb_simulation* r)
                    {
                        return;
                    }
-                    struct reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
+                    reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
                     // Precalculated shifted position
                     gb.x += particles[i].x;
                     gb.y += particles[i].y;
@@ -244,7 +244,7 @@ void Tgravity::reb_gravity_basic_calculate_acceleration(reb_simulation* r)
                         particles[i].ax    += prefactj*dx;
                         particles[i].ay    += prefactj*dy;
                         particles[i].az    += prefactj*dz;
-                        if (_testparticle_type)
+                        if (_testparticle_type != 0)
                         {
                             const double prefacti = prefact*particles[i].m;
                             particles[j].ax    += prefacti*dx;

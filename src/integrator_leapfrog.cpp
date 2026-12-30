@@ -47,7 +47,7 @@ const reb_integrator reb_integrator_leapfrog = {
 
 const reb_binarydata_field_descriptor reb_integrator_leapfrog_field_descriptor_list[] = {
     { "Order of the integrator. Default is 2. Other allowed values are 6 and 8.",
-        REB_UINT,        "order",          offsetof(struct reb_integrator_leapfrog_state, order), 0, 0, 0},
+        REB_UINT,        "order",          offsetof(reb_integrator_leapfrog_state, order), 0, 0, 0},
     { 0 }, // Null terminated list
 };
 // Create a new leapfrog integrator state with default parameters
