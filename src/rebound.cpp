@@ -17,9 +17,9 @@
 #include <vector>
 #include <print>
 
-#include "rebound.h"
 #include "simulation.h"
 #include "integrator.h"
+#include "rebound.h"
 
 #define isatty _isatty
 #define STDERR_FILENO 2
