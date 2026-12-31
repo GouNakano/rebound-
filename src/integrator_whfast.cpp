@@ -23,19 +23,18 @@
 #include <cmath>
 #include <limits>
 #include <algorithm>
-#include "rebound.h"
-#include "rebound_internal.h"
 #include <string.h>
 #include <math.h>
-#include "transformations.h"
+#include "rebound.h"
+#include "rebound_internal.h"
 #include "particle.h"
 #include "tools.h"
 #include "gravity.h"
-#include "boundary.h"
 #include "binarydata.h"
+#include "transformations.h"
 #include "simulation.h"
-#include "whfast.h"
 #include "integrator.h"
+#include "whfast.h"
 
 extern const reb_binarydata_field_descriptor reb_integrator_whfast_field_descriptor_list[];
 

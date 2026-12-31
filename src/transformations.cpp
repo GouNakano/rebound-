@@ -26,6 +26,8 @@
  */
 
 #include "rebound.h"
+#include "rebound_internal.h"
+#include "particle.h"
 #include "transformations.h"
 
 

@@ -31,6 +31,7 @@
 #include "simulation.h"
 #include "integrator.h"
 
+extern const reb_integrator reb_integrator_mercurius;
 extern const reb_binarydata_field_descriptor reb_integrator_mercurius_field_descriptor_list[];
 
 

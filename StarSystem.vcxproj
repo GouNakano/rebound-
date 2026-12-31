@@ -47,6 +47,7 @@
     <ClCompile Include="src\particle.cpp" />
     <ClCompile Include="src\random.cpp" />
     <ClCompile Include="src\rebound.cpp" />
+    <ClCompile Include="src\reb_types.cpp" />
     <ClCompile Include="src\rotations.cpp" />
     <ClCompile Include="src\server.cpp" />
     <ClCompile Include="src\simulation.cpp" />

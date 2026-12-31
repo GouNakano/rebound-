@@ -23,10 +23,10 @@
  *
  */
 
-#include "rebound.h"
-#include "rebound_internal.h"
 #include <string.h>
 #include <math.h>
+#include "rebound.h"
+#include "rebound_internal.h"
 #include "gravity.h"
 #include "tools.h"
 #include "binarydata.h"
@@ -371,7 +371,7 @@ void Tintegrator::reb_integrator_eos_drift_shell1(reb_simulation* const r, doubl
 // The following function implements the EOS integrator's drift step for shell 0. It takes a simulation object and a time step as input, and performs the drift operation on all particles in the simulation. The function is defined as static to limit its scope to this file, and it is not inline because it may contain more complex logic that does not benefit from inlining.
 void Tintegrator::reb_integrator_eos_drift_shell0(reb_simulation* const r, double _dt)
 {
-    reb_integrator_eos_state* const eos = (reb_integrator_eos_state*)r->integrator.state;
+    reb_integrator_eos_state* eos = (reb_integrator_eos_state*)r->integrator.state;
     const size_t n = eos->n;
     const double dt = _dt/n;
     reb_integrator_eos_preprocessor(r, dt, eos->phi1, reb_integrator_eos_drift_shell1, reb_integrator_eos_interaction_shell1);

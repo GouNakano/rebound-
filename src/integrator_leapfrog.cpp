@@ -25,6 +25,7 @@
 #include "simulation.h"
 #include "integrator.h"
 
+extern const reb_integrator reb_integrator_leapfrog;
 extern const reb_binarydata_field_descriptor reb_integrator_leapfrog_field_descriptor_list[];
 
 const reb_integrator reb_integrator_leapfrog = {

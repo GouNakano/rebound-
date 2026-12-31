@@ -60,13 +60,8 @@ public:
 	 */
 	static void reb_tools_solve_kepler_pal(double h, double k, double lambda, double* p, double* q);
 
-	/**
-	 * @brief Convert particle to Pal coordinates
-	 */
-	static void reb_tools_particle_to_pal(double G, reb_particle p, reb_particle primary, double* a, double* lambda, double* k, double* h, double* ix, double* iy);
-
 	// Returns the Jacobi center of mass for a given particle. Used by python. Particle needs to be in a simulation.
-	static reb_particle reb_simulation_jacobi_com(reb_particle* p);
+	//static reb_particle reb_simulation_jacobi_com(reb_particle* p);
 
 public:
 	//Returns the hash for a given string. 
