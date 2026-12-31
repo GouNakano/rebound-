@@ -28,7 +28,6 @@
 #include <stdio.h>
 #include <math.h>
 #include "rebound.h"
-#include "rebound_internal.h"
 #include "tools.h"
 #include "particle.h"
 #include "rotations.h"

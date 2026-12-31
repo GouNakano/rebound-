@@ -26,7 +26,6 @@
 #include <string.h>
 #include <math.h>
 #include "rebound.h"
-#include "rebound_internal.h"
 #include "gravity.h"
 #include "tools.h"
 #include "binarydata.h"

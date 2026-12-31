@@ -45,7 +45,6 @@
 #include <stdio.h>
 #include <math.h>
 #include "rebound.h"
-#include "rebound_internal.h"
 #include "frequency_analysis.h"
 
 void Tfrequency::window(double *x, double *y, double *xdata, double *ydata, size_t ndata) 

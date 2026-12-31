@@ -30,7 +30,6 @@
  *
  */
 #include "rebound.h"
-#include "rebound_internal.h"
 #include <math.h>
 #include "particle.h"
 #include "treecell.h"

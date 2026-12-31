@@ -6,9 +6,7 @@
 #include <cstdio>
 #include <cassert>
 #include <cstring>
-#include "rebound_plus.h"
 #include "rebound.h"
-#include "rebound_internal.h"
 #include "particle.h"
 #include "treecell.h"
 #include "boundary.h"
