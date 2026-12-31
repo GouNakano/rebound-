@@ -107,9 +107,6 @@
     <ClInclude Include="src\tools.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="src\simplefont.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="src\simulation.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
