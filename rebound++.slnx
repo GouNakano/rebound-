@@ -1,7 +1,0 @@
-<Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="StarSystem.vcxproj" Id="c0e28d04-249f-4593-9e5b-9f8c0bf60876" />
-</Solution>

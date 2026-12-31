@@ -1,1 +1,0 @@
-rebound++ stars1201.csv stars1201.ini

@@ -1,1 +1,0 @@
-rebound++ solar_system.csv solar_system.ini
