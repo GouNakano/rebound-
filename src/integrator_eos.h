@@ -22,8 +22,6 @@
 #ifndef _INTEGRATOR_EOS_H
 #define _INTEGRATOR_EOS_H
 
-extern const reb_integrator reb_integrator_eos;
-
 // Available methods for EOS Integrator
 enum REB_INTEGRATOR_EOS_TYPE {
 #define REB_INTEGRATOR_EOS_TYPE(X,Y) \
@@ -40,10 +38,12 @@ enum REB_INTEGRATOR_EOS_TYPE {
 };
 
 struct reb_integrator_eos_state {
-    enum REB_INTEGRATOR_EOS_TYPE phi0;         // Outer operator splitting method
-    enum REB_INTEGRATOR_EOS_TYPE phi1;         // Inner operator splitting method
-    unsigned int n;                 // Number of inner splittings per outer splitting
-    unsigned int safe_mode;         // Combine Kick steps at beginning and end of timestep
+    REB_INTEGRATOR_EOS_TYPE phi0;   // Outer operator splitting method
+    REB_INTEGRATOR_EOS_TYPE phi1;   // Inner operator splitting method
+    uint32_t n;                     // Number of inner splittings per outer splitting
+    uint32_t safe_mode;             // Combine Kick steps at beginning and end of timestep
 };
+
+extern const reb_integrator reb_integrator_eos;
 
 #endif // _INTEGRATOR_EOS_H

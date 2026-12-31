@@ -28,11 +28,11 @@
 #include <string.h>
 #include <math.h>
 #include "gravity.h"
-#include "integrator_eos.h"
 #include "tools.h"
 #include "binarydata.h"
 #include "simulation.h"
 #include "integrator.h"
+#include "integrator_eos.h"
 
 extern const reb_binarydata_field_descriptor reb_integrator_eos_field_descriptor_list[];
 

@@ -222,6 +222,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ShowProgress>NotSet</ShowProgress>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>

@@ -3,8 +3,6 @@
 
 #include "rebound.h"
 
-struct reb_display_data; // simulation.h 用の前方宣言
-
 // Current display orientation, settings, etc
 struct reb_display_settings
 {
