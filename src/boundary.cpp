@@ -25,7 +25,6 @@
  * along with rebound.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
-
 #include "rebound.h"
 #include <math.h>
 #include "particle.h"
@@ -33,15 +32,17 @@
 #include "boundary.h"
 #include "rotations.h"
 
+static const reb_vec6d nan_ghostbox;
+
 void Treb_boundary::reb_boundary_check(reb_simulation* const r)
 {
     std::vector<reb_particle>& particles = r->particles;
     int N = (int)(r->N);
     reb_vec3d boxsize = 
     {
-        r->root_size*(double)r->N_root_x,
-        r->root_size*(double)r->N_root_y,
-        r->root_size*(double)r->N_root_z,
+        r->root_size * static_cast<double>(r->N_root_x),
+        r->root_size * static_cast<double>(r->N_root_y),
+        r->root_size * static_cast<double>(r->N_root_z)
     };
     switch (r->boundary)
     {
@@ -175,8 +176,6 @@ void Treb_boundary::reb_boundary_check(reb_simulation* const r)
         }
     }
 }
-
-static const reb_vec6d nan_ghostbox;
 
 reb_vec6d Treb_boundary::reb_boundary_get_ghostbox(reb_simulation* const r, int i, int j, int k)
 {

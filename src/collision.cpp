@@ -12,9 +12,9 @@
 void Tcollision::reb_collision_search(reb_simulation* const r)
 {
     r->N_collisions = 0;
-    size_t N_root = r->N_root_x*r->N_root_y*r->N_root_z;
+    size_t N_root = r->N_root_x * r->N_root_y * r->N_root_z;
 
-    const std::vector<size_t>& map = r->map;                               // Only check a subset of particles?
+    const std::vector<size_t>& map = r->map;                       // Only check a subset of particles?
     size_t N_projectiles = map.size() > 0 ? r->N_map : r->N;       // Number of projectiles = all particles operated on
 
     // Number of targets can be less than N_projectiles if set by user or one of the integrators to check 
@@ -130,9 +130,9 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                             reb_vec6d gborig = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
                             reb_vec6d gb = gborig;
                             // Precalculate shifted position 
-                            gb.x += p1.x;
-                            gb.y += p1.y;
-                            gb.z += p1.z;
+                            gb.x  += p1.x;
+                            gb.y  += p1.y;
+                            gb.z  += p1.z;
                             gb.vx += p1.vx;
                             gb.vy += p1.vy;
                             gb.vz += p1.vz;
@@ -141,17 +141,17 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                             {
                                 size_t jp = map.size() > 0 ? map[j] : j;
                                 reb_particle p2 = particles[jp];
-                                const double dx1 = gb.x - p2.x; // distance at end
-                                const double dy1 = gb.y - p2.y;
-                                const double dz1 = gb.z - p2.z;
-                                const double r1 = (dx1*dx1 + dy1*dy1 + dz1*dz1);
+                                const double dx1  = gb.x - p2.x; // distance at end
+                                const double dy1  = gb.y - p2.y;
+                                const double dz1  = gb.z - p2.z;
+                                const double r1   = (dx1*dx1 + dy1*dy1 + dz1*dz1);
                                 const double dvx1 = gb.vx - p2.vx; 
                                 const double dvy1 = gb.vy - p2.vy;
                                 const double dvz1 = gb.vz - p2.vz;
-                                const double dx2 = dx1 -dt_last_done*dvx1; // distance at beginning
-                                const double dy2 = dy1 -dt_last_done*dvy1;
-                                const double dz2 = dz1 -dt_last_done*dvz1;
-                                const double r2 = (dx2*dx2 + dy2*dy2 + dz2*dz2);
+                                const double dx2  = dx1 -dt_last_done*dvx1; // distance at beginning
+                                const double dy2  = dy1 -dt_last_done*dvy1;
+                                const double dz2  = dz1 -dt_last_done*dvz1;
+                                const double r2   = (dx2*dx2 + dy2*dy2 + dz2*dz2);
                                 const double t_closest = (dx1*dvx1 + dy1*dvy1 + dz1*dvz1)/(dvx1*dvx1 + dvy1*dvy1 + dvz1*dvz1);
 
                                 double rmin2_ab = (std::min)(r1,r2);
@@ -160,7 +160,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                                     const double dx3 = dx1-t_closest*dvx1; // closest approach
                                     const double dy3 = dy1-t_closest*dvy1;
                                     const double dz3 = dz1-t_closest*dvz1;
-                                    const double r3 = (dx3*dx3 + dy3*dy3 + dz3*dz3);
+                                    const double r3  = (dx3*dx3 + dy3*dy3 + dz3*dz3);
                                     rmin2_ab = (std::min)(rmin2_ab, r3);
                                 }
                                 double rsum = p1.r + p2.r;
@@ -170,7 +170,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                                 }
 
                                 // Add particles to collision array.
-                                if (r->N_allocated_collisions<=r->N_collisions)
+                                if (r->N_allocated_collisions <= r->N_collisions)
                                 {
                                     // Allocate memory if there is no space in array.
                                     // Init to 32 if no space has been allocated yet, otherwise double it.
@@ -202,7 +202,8 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
             size_t l2 = SIZE_MAX;
             simulation.reb_simulation_two_largest_particles(&l1, &l2);
             double second_largest_radius = 0;
-            if (l2 != SIZE_MAX){
+            if (l2 != SIZE_MAX)
+            {
                 second_largest_radius = r->particles[l2].r;
             }
 
@@ -261,9 +262,10 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
         {
             // Calculate max drift (can also be stored in tree for further speedup)
             double vmax2 = 0.;
-            for (size_t i=0;i<N_projectiles;i++){
+            for (size_t i=0;i<N_projectiles;i++)
+            {
                 reb_particle p1 = particles[i];
-                vmax2 = (std::max)(vmax2, p1.vx*p1.vx + p1.vy*p1.vy + p1.vz*p1.vz);
+                vmax2 = (std::max)(vmax2, p1.vx * p1.vx + p1.vy * p1.vy + p1.vz * p1.vz);
             }
             double maxdrift = r->dt_last_done*sqrt(vmax2);
             // Construct tree
@@ -299,9 +301,9 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                             // Calculated shifted position (for speedup). 
                             reb_vec6d gb = Treb_boundary::reb_boundary_get_ghostbox(r, gbx,gby,gbz);
                             reb_vec6d gbunmod = gb;
-                            gb.x += p1.x; 
-                            gb.y += p1.y; 
-                            gb.z += p1.z; 
+                            gb.x  += p1.x; 
+                            gb.y  += p1.y; 
+                            gb.z  += p1.z; 
                             gb.vx += p1.vx; 
                             gb.vy += p1.vy; 
                             gb.vz += p1.vz; 
@@ -449,55 +451,55 @@ REB_COLLISION_RESOLVE_OUTCOME Tcollision::reb_collision_resolve_merge(reb_simula
         j = c.p1;
     }
 
-    reb_particle* pi = &(r->particles[i]);
-    reb_particle* pj = &(r->particles[j]);
+    reb_particle& pi = r->particles[i];
+    reb_particle& pj = r->particles[j];
 
-    double invmass = 1.0/(pi->m + pj->m);
+    double invmass = 1.0/(pi.m + pj.m);
 
     //Scale out energy from collision - initial energy
     double Ei=0, Ef=0;
     if(r->track_energy_offset)
     {
-        double vix = pi->vx;
-        double viy = pi->vy;
-        double viz = pi->vz;
-        Ei += 0.5*pi->m*(vix*vix + viy*viy + viz*viz);
-        double vjx = pj->vx;
-        double vjy = pj->vy;
-        double vjz = pj->vz;
-        Ei += 0.5*pj->m*(vjx*vjx + vjy*vjy + vjz*vjz);
+        double vix = pi.vx;
+        double viy = pi.vy;
+        double viz = pi.vz;
+        Ei += 0.5*pi.m*(vix*vix + viy*viy + viz*viz);
+        double vjx = pj.vx;
+        double vjy = pj.vy;
+        double vjz = pj.vz;
+        Ei += 0.5*pj.m*(vjx*vjx + vjy*vjy + vjz*vjz);
         const size_t N_active = ((r->N_active==SIZE_MAX)?r->N:r->N_active);
         // No potential energy between test particles
         // TODO: Make work with map
         if (i<N_active || j<N_active)
         {
-            double x = pi->x - pj->x;
-            double y = pi->y - pj->y;
-            double z = pi->z - pj->z;
+            double x = pi.x - pj.x;
+            double y = pi.y - pj.y;
+            double z = pi.z - pj.z;
             double _r = sqrt(x*x + y*y + z*z);
 
-            Ei += - r->G*pi->m*pj->m/_r;
+            Ei += - r->G*pi.m*pj.m/_r;
         }
     }
 
     // Merge by conserving mass, volume and momentum
-    pi->vx = (pi->vx*pi->m + pj->vx*pj->m)*invmass;
-    pi->vy = (pi->vy*pi->m + pj->vy*pj->m)*invmass;
-    pi->vz = (pi->vz*pi->m + pj->vz*pj->m)*invmass;
-    pi->x  = (pi->x*pi->m + pj->x*pj->m)*invmass;
-    pi->y  = (pi->y*pi->m + pj->y*pj->m)*invmass;
-    pi->z  = (pi->z*pi->m + pj->z*pj->m)*invmass;
-    pi->m  = pi->m + pj->m;
-    pi->r  = cbrt(pi->r*pi->r*pi->r + pj->r*pj->r*pj->r);
+    pi.vx = (pi.vx*pi.m + pj.vx*pj.m)*invmass;
+    pi.vy = (pi.vy*pi.m + pj.vy*pj.m)*invmass;
+    pi.vz = (pi.vz*pi.m + pj.vz*pj.m)*invmass;
+    pi.x  = (pi.x*pi.m + pj.x*pj.m)*invmass;
+    pi.y  = (pi.y*pi.m + pj.y*pj.m)*invmass;
+    pi.z  = (pi.z*pi.m + pj.z*pj.m)*invmass;
+    pi.m  = pi.m + pj.m;
+    pi.r  = cbrt(pi.r*pi.r*pi.r + pj.r*pj.r*pj.r);
 
 
     // Keeping track of energy offset
     if(r->track_energy_offset)
     {
-        double vx = pi->vx;
-        double vy = pi->vy;
-        double vz = pi->vz;
-        Ef += 0.5*pi->m*(vx*vx + vy*vy + vz*vz);
+        double vx = pi.vx;
+        double vy = pi.vy;
+        double vz = pi.vz;
+        Ef += 0.5*pi.m*(vx*vx + vy*vy + vz*vz);
         r->energy_offset += Ei - Ef;
     }
 

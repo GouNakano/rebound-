@@ -60,8 +60,8 @@ void Tfrequency::window(double *x, double *y, double *xdata, double *ydata, size
 
 void Tfrequency::power(double *powsd, double *x, double *y, size_t ndata)
 {
-    /* REARRANGES DATA FOR THE FAST FOURIER TRANSFORM, 
-       CALLS FFT AND RETURNS POWER SPECTRAL DENSITY */
+    // REARRANGES DATA FOR THE FAST FOURIER TRANSFORM, 
+    //   CALLS FFT AND RETURNS POWER SPECTRAL DENSITY
     std::vector<double> z(2 * ndata);
     for(size_t j=0;j<ndata;j++)
     {
@@ -141,7 +141,7 @@ void Tfrequency::phifun(double *xphi, double *yphi, double freq, double* xdata, 
     std::vector<double> xdata2(2 * n);
     std::vector<double> ydata2(2 * n);
 
-    xdata2[0] = xdata[0] / 2; ydata2[0] = ydata[0] / 2;
+    xdata2[0]   = xdata[0]   / 2; ydata2[0]   = ydata[0]   / 2;
     xdata2[n-1] = xdata[n-1] / 2; ydata2[n-1] = ydata[n-1] / 2;
 
     for(size_t i=1;i<n-1;i++)

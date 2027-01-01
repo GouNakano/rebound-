@@ -380,9 +380,9 @@ int Treb_mat4df::reb_mat4df_eq(reb_mat4df& A, reb_mat4df& B)
 reb_vec3df Treb_mat4df::reb_mat4df_get_scale(reb_mat4df& m)
 {
     reb_vec3df s = {
-        .x = sqrtf(m.m[0]*m.m[0] + m.m[4]*m.m[4] + m.m[8]*m.m[8]),
-        .y = sqrtf(m.m[1]*m.m[1] + m.m[5]*m.m[5] + m.m[9]*m.m[9]),
-        .z = sqrtf(m.m[2]*m.m[2] + m.m[6]*m.m[6] + m.m[10]*m.m[10]),
+        sqrtf(m.m[0]*m.m[0] + m.m[4]*m.m[4] + m.m[8]*m.m[8]),
+        sqrtf(m.m[1]*m.m[1] + m.m[5]*m.m[5] + m.m[9]*m.m[9]),
+        sqrtf(m.m[2]*m.m[2] + m.m[6]*m.m[6] + m.m[10]*m.m[10]),
     };
     return s;
 }

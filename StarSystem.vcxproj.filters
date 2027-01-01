@@ -171,12 +171,4 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="src\Makefile">
-      <Filter>ソース ファイル</Filter>
-    </None>
-    <None Include="src\Makefile.defs">
-      <Filter>ソース ファイル</Filter>
-    </None>
-  </ItemGroup>
 </Project>

@@ -78,10 +78,6 @@
     <ClInclude Include="src\treecell.h" />
     <ClInclude Include="src\whfast.h" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="src\Makefile" />
-    <None Include="src\Makefile.defs" />
-  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
