@@ -242,7 +242,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                                 Ttreecell* rootcell = r->tree_root[ri];
                                 if (rootcell!=nullptr)
                                 {
-                                    rootcell->reb_tree_get_nearest_neighbour_in_cell(r, gb, gbunmod, (int)ri, p1_r, second_largest_radius, &collision_nearest);
+                                    rootcell->reb_tree_get_nearest_neighbour_in_cell(r, gb, gbunmod, (int)ri, p1_r, second_largest_radius, collision_nearest);
                                 }
                             }
                         }
@@ -313,7 +313,7 @@ void Tcollision::reb_collision_search(reb_simulation* const r)
                                 Ttreecell* rootcell = r->tree_root[ri];
                                 if (rootcell != nullptr)
                                 {
-                                    rootcell->reb_tree_check_for_overlapping_trajectories_in_cell(r, gb, gbunmod,(int)ri,p1_r,p1_r_plus_dtv,&collision_nearest,maxdrift);
+                                    rootcell->reb_tree_check_for_overlapping_trajectories_in_cell(r, gb, gbunmod,(int)ri,p1_r,p1_r_plus_dtv,collision_nearest,maxdrift);
                                 }
                             }
                         }
