@@ -20,10 +20,10 @@
  *
  */
 #include <algorithm>
-#include "rebound.h"
 #include <string.h>
 #include <math.h>
 #include <stdio.h>
+#include "rebound.h"
 #include "gravity.h"
 #include "collision.h"
 #include "binarydata.h"
@@ -36,13 +36,13 @@ extern const reb_binarydata_field_descriptor reb_integrator_mercurius_field_desc
 
 const reb_integrator reb_integrator_mercurius = {
     .documentation = 
-    "MERCURIUS is a hybrid symplectic integrator very similar to MERCURY "
-    "by [Chambers (1999)]. It uses WHFast for long term integrations but "
-    "switches over smoothly to IAS15 for close encounters. The MERCURIUS "
-    "implementation is described in [Rein et al (2019)]."
-    "\n\n"
-    "[Rein et al (2019)]: https://ui.adsabs.harvard.edu/abs/2019MNRAS.485.5490R/abstract\n"
-    "[Chambers (1999)]: https://ui.adsabs.harvard.edu/abs/1999MNRAS.304..793C/abstract\n" 
+        "MERCURIUS is a hybrid symplectic integrator very similar to MERCURY "
+        "by [Chambers (1999)]. It uses WHFast for long term integrations but "
+        "switches over smoothly to IAS15 for close encounters. The MERCURIUS "
+        "implementation is described in [Rein et al (2019)]."
+        "\n\n"
+        "[Rein et al (2019)]: https://ui.adsabs.harvard.edu/abs/2019MNRAS.485.5490R/abstract\n"
+        "[Chambers (1999)]: https://ui.adsabs.harvard.edu/abs/1999MNRAS.304..793C/abstract\n" 
     ,
     .step = Tintegrator::reb_integrator_mercurius_step,
     .synchronize = Tintegrator::reb_integrator_mercurius_synchronize,
@@ -118,12 +118,10 @@ double Tintegrator::reb_integrator_mercurius_L_mercury(const reb_simulation* con
     {
         return 1.;
     }
-    else
-    {
-        return 10.*(y*y*y) - 15.*(y*y*y*y) + 6.*(y*y*y*y*y);
-    }
-    (void)r; // The simulation object is not used here.
+
+    return 10. * (y * y * y) - 15. * (y * y * y * y) + 6. * (y * y * y * y * y);
 }
+
 // This function is called when a particle is added to the simulation
 double Tintegrator::reb_integrator_mercurius_L_C4(const reb_simulation* const r, double d, double dcrit)
 {
@@ -137,12 +135,10 @@ double Tintegrator::reb_integrator_mercurius_L_C4(const reb_simulation* const r,
     {
         return 1.;
     }
-    else
-    {
-        return (70.*y*y*y*y -315.*y*y*y +540.*y*y -420.*y +126.)*y*y*y*y*y;
-    }
-    (void)r; // The simulation object is not used here.
+
+    return (70. * y * y * y * y - 315. * y * y * y + 540. * y * y - 420. * y + 126.) * y * y * y * y * y;
 }
+
 // This function is called when a particle is added to the simulation
 double Tintegrator::reb_integrator_mercurius_L_C5(const reb_simulation* const r, double d, double dcrit)
 {
@@ -156,12 +152,10 @@ double Tintegrator::reb_integrator_mercurius_L_C5(const reb_simulation* const r,
     {
         return 1.;
     }
-    else
-    {
-        return (-252.*y*y*y*y*y +1386.*y*y*y*y -3080.*y*y*y +3465.*y*y -1980.*y +462.)*y*y*y*y*y*y;
-    }
-    (void)r; // The simulation object is not used here.
+
+    return (-252. * y * y * y * y * y + 1386. * y * y * y * y - 3080. * y * y * y + 3465. * y * y - 1980. * y + 462.) * y * y * y * y * y * y;
 }
+
 // This function is called when a particle is added to the simulation
 double Tintegrator::f(double x)
 {
@@ -184,11 +178,8 @@ double Tintegrator::reb_integrator_mercurius_L_infinity(const reb_simulation* co
     {
         return 1.;
     }
-    else
-    {
-        return f(y) /(f(y) + f(1.-y));
-    }
-    (void)r; // The simulation object is not used here.
+
+    return f(y) / (f(y) + f(1. - y));
 }
 
 // This function is called when a particle is added to the simulation
@@ -227,6 +218,7 @@ void Tintegrator::reb_integrator_mercurius_inertial_to_dh(reb_simulation* r, reb
     mercurius->com_pos = com_pos;
     mercurius->com_vel = com_vel;
 }
+
 // This function is called when a particle is added to the simulation
 void Tintegrator::reb_integrator_mercurius_dh_to_inertial(reb_simulation* r, reb_integrator_mercurius_state* mercurius)
 {
@@ -237,21 +229,21 @@ void Tintegrator::reb_integrator_mercurius_dh_to_inertial(reb_simulation* r, reb
     for (size_t i = 1; i < N_active;i++)
     {
         double m = particles[i].m;
-        temp.x += m * particles[i].x;
-        temp.y += m * particles[i].y;
-        temp.z += m * particles[i].z;
+        temp.x  += m * particles[i].x;
+        temp.y  += m * particles[i].y;
+        temp.z  += m * particles[i].z;
         temp.vx += m * particles[i].vx;
         temp.vy += m * particles[i].vy;
         temp.vz += m * particles[i].vz;
-        temp.m += m;
+        temp.m  += m;
     }
     temp.m += r->particles[0].m;
-    temp.x /= temp.m; 
-    temp.y /= temp.m;
-    temp.z /= temp.m;
-    temp.vx /= particles[0].m; 
-    temp.vy /= particles[0].m;
-    temp.vz /= particles[0].m;
+    temp.x   /= temp.m; 
+    temp.y   /= temp.m;
+    temp.z   /= temp.m;
+    temp.vx  /= particles[0].m; 
+    temp.vy  /= particles[0].m;
+    temp.vz  /= particles[0].m;
     // Use com to calculate central object's position.
     // This ignores previous values stored in particles[0].
     // Should not matter unless collisions occurred.
@@ -331,6 +323,7 @@ void Tintegrator::reb_mercurius_encounter_predict(reb_simulation* const r, reb_i
             const double sr = sqrt((std::max)   (0.,s));
             const double tmin1 = (-b + sr)/(2.*a); 
             const double tmin2 = (-b - sr)/(2.*a); 
+
             if (tmin1>0. && tmin1<1.)
             {
                 const double rmin1 = (1.-tmin1)*(1.-tmin1)*(1.+2.*tmin1)*ro
@@ -371,6 +364,7 @@ void Tintegrator::reb_mercurius_encounter_predict(reb_simulation* const r, reb_i
         }
     }
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_mercurius_interaction_step(reb_simulation* const r, double dt)
 {
@@ -383,6 +377,7 @@ void Tintegrator::reb_integrator_mercurius_interaction_step(reb_simulation* cons
         particles[i].vz += dt*particles[i].az;
     }
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_mercurius_jump_step(reb_simulation* const r, double dt)
 {
@@ -417,6 +412,7 @@ void Tintegrator::reb_integrator_mercurius_kepler_step(reb_simulation* const r, 
         Tintegrator::reb_integrator_whfast_kepler_solver(&particles[i],r->G*particles[0].m,dt, r); // in dh
     }
 }
+
 // This function calculates the acceleration of all particles in the encounter mode
 void Tintegrator::reb_mercurius_encounter_step(reb_simulation* const r, reb_integrator_mercurius_state* mercurius, const double _dt)
 {
@@ -552,8 +548,10 @@ double Tintegrator::reb_integrator_mercurius_calculate_dcrit_for_particle(reb_si
     dcrit = (std::max)(dcrit, mercurius->r_crit_hill*a*cbrt(r->particles[i].m/(3.*r->particles[0].m)));
     // Criteria 4: physical radius
     dcrit = (std::max)(dcrit, 2.*r->particles[i].r);
+
     return dcrit;
 }
+
 // This function calculates the acceleration of all particles in the encounter mode
 void Tintegrator::reb_integrator_mercurius_calculate_acceleration_mode_encounter(reb_simulation* r)
 {
@@ -640,6 +638,7 @@ void Tintegrator::reb_integrator_mercurius_calculate_acceleration_mode_encounter
         }
     }
 }
+
 // This function calculates the acceleration of all particles in the wh mode
 void Tintegrator::reb_integrator_mercurius_calculate_acceleration_mode_wh(reb_simulation* r, reb_integrator_mercurius_state* mercurius)
 {
@@ -743,6 +742,7 @@ void Tintegrator::reb_integrator_mercurius_calculate_acceleration_mode_wh(reb_si
         }
     }
 }
+
 // This function is called when a particle is added to the simulation
 void Tintegrator::reb_integrator_mercurius_did_add_particle(reb_simulation* r)
 {
@@ -783,6 +783,7 @@ void Tintegrator::reb_integrator_mercurius_did_add_particle(reb_simulation* r)
         }
     }
 }
+
 // This function is called when a particle is removed from the simulation
 void Tintegrator::reb_integrator_mercurius_will_remove_particle(reb_simulation* r, size_t index)
 {
@@ -827,6 +828,7 @@ void Tintegrator::reb_integrator_mercurius_will_remove_particle(reb_simulation* 
         r->N_map--;
     }
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_mercurius_step(reb_simulation* r, void* state)
 {
@@ -934,6 +936,7 @@ void Tintegrator::reb_integrator_mercurius_step(reb_simulation* r, void* state)
     r->dt_last_done  = r->dt;
     r->N_targets     = 1; // Only search for collisions with star in-between timesteps.
 }
+
 // This function is called when the simulation is synchronized
 void Tintegrator::reb_integrator_mercurius_synchronize(reb_simulation* r, void* state)
 {

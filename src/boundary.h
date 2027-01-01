@@ -25,6 +25,10 @@
 #ifndef _BOUNDARIES_H
 #define _BOUNDARIES_H
 
+class reb_simulation;
+class reb_particle;
+struct reb_vec6d;
+
 class Treb_boundary
 {
 public:
@@ -34,7 +38,7 @@ public:
 	* for periodic boundary conditions or remove from the simulation.
 	* @param r REBOUND Simulation to consider
 	*/
-	static void reb_boundary_check(reb_simulation* r);
+	static void reb_boundary_check(reb_simulation* const r);
 
 	/**
 	* @brief Creates a ghostbox.
@@ -43,14 +47,14 @@ public:
 	* @param j Index in y direction.
 	* @param k Index in z direction.
 	*/
-	static reb_vec6d reb_boundary_get_ghostbox(reb_simulation* const r, int i, int j, int k);
+	static reb_vec6d reb_boundary_get_ghostbox(const reb_simulation* const r, int i, int j, int k);
 
 	/**
 	* @details Return 1 if a particle is in the box, 0 otherwise.
 	* @param r REBOUND Simulation to consider
 	* @param p Particle to check
 	*/
-	static int reb_boundary_particle_is_in_box(const reb_simulation* const r, reb_particle p);
+	static int reb_boundary_particle_is_in_box(const reb_simulation* const r, const reb_particle& p);
 };
 
 #endif

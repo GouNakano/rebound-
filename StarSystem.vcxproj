@@ -58,7 +58,6 @@
     <ClInclude Include="src\binarydata.h" />
     <ClInclude Include="src\boundary.h" />
     <ClInclude Include="src\collision.h" />
-    <ClInclude Include="src\display.h" />
     <ClInclude Include="src\frequency_analysis.h" />
     <ClInclude Include="src\gravity.h" />
     <ClInclude Include="src\integrator.h" />

@@ -37,9 +37,9 @@ extern const reb_binarydata_field_descriptor reb_integrator_eos_field_descriptor
 
 const reb_integrator reb_integrator_eos = {
     .documentation = 
-    "This is the Embedded Operator Splitting (EOS) methods described in [Rein (2019)]."
-    "\n\n"
-    "[Rein (2019)]: https://ui.adsabs.harvard.edu/abs/2020MNRAS.492.5413R/abstract\n"
+        "This is the Embedded Operator Splitting (EOS) methods described in [Rein (2019)]."
+        "\n\n"
+        "[Rein (2019)]: https://ui.adsabs.harvard.edu/abs/2020MNRAS.492.5413R/abstract\n"
     ,
     .step        = Tintegrator::reb_integrator_eos_step,
     .synchronize = Tintegrator::reb_integrator_eos_synchronize,
@@ -59,6 +59,7 @@ const reb_binarydata_field_descriptor reb_integrator_eos_field_descriptor_list[]
         REB_UINT,        "safe_mode",             offsetof(reb_integrator_eos_state, safe_mode), 0, 0, 0},
     { 0 }, // Null terminated list
 };
+
 // The following function creates a new EOS integrator state. It allocates memory for the state structure, initializes its fields with default values, and returns a pointer to the newly created state. The function is defined as static to limit its scope to this file.
 void* Tintegrator::reb_integrator_eos_create()
 {
@@ -72,6 +73,7 @@ void* Tintegrator::reb_integrator_eos_create()
     }
     return eos;
 }
+
 // This function evolves a particle under the unperturbed
 void Tintegrator::reb_integrator_eos_free(void* p)
 {
@@ -121,6 +123,7 @@ void Tintegrator::reb_integrator_eos_interaction_shell0(reb_simulation* r, doubl
         particles[i].vz += y*particles[i].az;
     }
 }
+
 // The following function is used to implement the EOS integrator. It is defined as a static inline function to allow for compiler optimizations and inlining, which can improve performance in tight loops.
 void Tintegrator::reb_integrator_eos_interaction_shell1(reb_simulation* r, double y, double v)
 {
@@ -320,6 +323,7 @@ void Tintegrator::reb_integrator_eos_preprocessor(reb_simulation* const r, doubl
         }
     }
 }
+
 // The following function implements the EOS integrator's postprocessor step. It takes a simulation object, a time step, an EOS type, and function pointers for the drift and interaction steps as input. Based on the specified EOS type, it performs the appropriate sequence of drift and interaction operations on the simulation state in reverse order. The function is defined as static inline to allow for compiler optimizations and inlining, which can improve performance in tight loops.
 void Tintegrator::reb_integrator_eos_postprocessor(reb_simulation* const r, double dt, REB_INTEGRATOR_EOS_TYPE type, void (*drift_step)(reb_simulation* const r, double a), void (*interaction_step)(reb_simulation* const r, double y, double v))
 {
@@ -355,6 +359,7 @@ void Tintegrator::reb_integrator_eos_postprocessor(reb_simulation* const r, doub
         }
     }
 }
+
 // The following function implements the EOS integrator's drift step for shell 1. It takes a simulation object and a time step as input, and performs the drift operation on all particles in the simulation. The function is defined as static to limit its scope to this file, and it is not inline because it may contain more complex logic that does not benefit from inlining.
 void Tintegrator::reb_integrator_eos_drift_shell1(reb_simulation* const r, double dt)
 {
@@ -367,6 +372,7 @@ void Tintegrator::reb_integrator_eos_drift_shell1(reb_simulation* const r, doubl
         particles[i].z += dt*particles[i].vz;
     } 
 }
+
 // The following function implements the EOS integrator's drift step for shell 0. It takes a simulation object and a time step as input, and performs the drift operation on all particles in the simulation. The function is defined as static to limit its scope to this file, and it is not inline because it may contain more complex logic that does not benefit from inlining.
 void Tintegrator::reb_integrator_eos_drift_shell0(reb_simulation* const r, double _dt)
 {
@@ -747,6 +753,7 @@ void Tintegrator::reb_integrator_eos_step(reb_simulation* r, void* state)
     r->cur_time     += r->dt;
     r->dt_last_done  = r->dt;
 }
+
 // The following function synchronizes the EOS integrator's state. It takes a simulation object and a state object as input, and performs the necessary drift operations based on the specified EOS type. The function checks if the simulation is already synchronized and applies the appropriate drift functions to ensure that the simulation state is consistent with the integrator's requirements.
 void Tintegrator::reb_integrator_eos_synchronize(reb_simulation* r, void* state)
 {

@@ -29,8 +29,8 @@
  * along with rebound.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
-#include "rebound.h"
 #include <math.h>
+#include "rebound.h"
 #include "particle.h"
 #include "treecell.h"
 #include "boundary.h"

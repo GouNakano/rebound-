@@ -37,17 +37,17 @@ extern const reb_binarydata_field_descriptor reb_integrator_saba_field_descripto
 
 const reb_integrator reb_integrator_saba = {
     .documentation = 
-    "SABA are symplectic integrators developed by [Laskar & Robutel (2001)] "
-    "and [Blanes et al. (2013)]. The implementation in REBOUND supports "
-    "SABA1, SABA2, SABA3, and SABA4 as well as the corrected versions "
-    "SABAC1, SABAC2, SABAC3, and SABAC4. Different correctors can be selected. "
-    "In addition, the following methods with various generalized orders "
-    "are supported: SABA(8,4,4), SABA(8,6,4), SABA(10,6,4). "
-    "See [Rein, Tamayo & Brown (2019)]for details on how these methods work. "
-    "\n\n"
-    "[Laskar & Robutel (2001)]: https://ui.adsabs.harvard.edu/abs/2001CeMDA..80...39L/abstract\n"
-    "[Blanes et al. (2013)]: https://ui.adsabs.harvard.edu/abs/2012arXiv1208.0689B/abstract\n"
-    "[Rein, Tamayo & Brown (2019)]: https://ui.adsabs.harvard.edu/abs/2019MNRAS.489.4632R/abstract\n"
+        "SABA are symplectic integrators developed by [Laskar & Robutel (2001)] "
+        "and [Blanes et al. (2013)]. The implementation in REBOUND supports "
+        "SABA1, SABA2, SABA3, and SABA4 as well as the corrected versions "
+        "SABAC1, SABAC2, SABAC3, and SABAC4. Different correctors can be selected. "
+        "In addition, the following methods with various generalized orders "
+        "are supported: SABA(8,4,4), SABA(8,6,4), SABA(10,6,4). "
+        "See [Rein, Tamayo & Brown (2019)]for details on how these methods work. "
+        "\n\n"
+        "[Laskar & Robutel (2001)]: https://ui.adsabs.harvard.edu/abs/2001CeMDA..80...39L/abstract\n"
+        "[Blanes et al. (2013)]: https://ui.adsabs.harvard.edu/abs/2012arXiv1208.0689B/abstract\n"
+        "[Rein, Tamayo & Brown (2019)]: https://ui.adsabs.harvard.edu/abs/2019MNRAS.489.4632R/abstract\n"
     ,
     .step        = Tintegrator::reb_integrator_saba_step,
     .synchronize = Tintegrator::reb_integrator_saba_synchronize,
@@ -85,6 +85,7 @@ void* Tintegrator::reb_integrator_saba_create()
     saba->keep_unsynchronized = 0;
     return saba;
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_saba_free(void* p)
 {
@@ -276,6 +277,7 @@ void Tintegrator::reb_saba_corrector_step(reb_simulation* r, reb_integrator_saba
         }
     };
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_saba_step(reb_simulation* const r, void* state)
 {

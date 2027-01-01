@@ -102,7 +102,6 @@ void Trebound::reb_message(std::vector<std::vector<char>>& messages, int save_me
     }
 }
 
-
 //
 void Trebound::reb_sigint_handler(int signum)
 {

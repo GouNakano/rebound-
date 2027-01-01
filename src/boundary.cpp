@@ -25,8 +25,8 @@
  * along with rebound.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
-#include "rebound.h"
 #include <math.h>
+#include "rebound.h"
 #include "particle.h"
 #include "simulation.h"
 #include "boundary.h"
@@ -177,7 +177,7 @@ void Treb_boundary::reb_boundary_check(reb_simulation* const r)
     }
 }
 
-reb_vec6d Treb_boundary::reb_boundary_get_ghostbox(reb_simulation* const r, int i, int j, int k)
+reb_vec6d Treb_boundary::reb_boundary_get_ghostbox(const reb_simulation* const r, int i, int j, int k)
 {
     reb_vec3d boxsize = 
     {
@@ -246,7 +246,7 @@ reb_vec6d Treb_boundary::reb_boundary_get_ghostbox(reb_simulation* const r, int 
     }
 }
 
-int Treb_boundary::reb_boundary_particle_is_in_box(const reb_simulation* const r, reb_particle p)
+int Treb_boundary::reb_boundary_particle_is_in_box(const reb_simulation* const r, const reb_particle& p)
 {
     switch(r->boundary)
     {

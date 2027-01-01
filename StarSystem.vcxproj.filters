@@ -137,9 +137,6 @@
     <ClInclude Include="src\frequency_analysis.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="src\display.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="src\boundary.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>

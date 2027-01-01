@@ -40,11 +40,11 @@ extern const reb_binarydata_field_descriptor reb_integrator_janus_field_descript
 
 const reb_integrator reb_integrator_janus = {
     .documentation = 
-    "Janus is a bit-wise time-reversible high-order symplectic integrator "
-    "using a mix of floating point and integer arithmetic. The basic idea and "
-    "this specific implementation is described in [Rein & Tamayo (2018)]."
-    "\n\n"
-    "[Rein & Tamayo (2018)]: https://ui.adsabs.harvard.edu/abs/2018MNRAS.473.3351R/abstract\n"
+        "Janus is a bit-wise time-reversible high-order symplectic integrator "
+        "using a mix of floating point and integer arithmetic. The basic idea and "
+        "this specific implementation is described in [Rein & Tamayo (2018)]."
+        "\n\n"
+        "[Rein & Tamayo (2018)]: https://ui.adsabs.harvard.edu/abs/2018MNRAS.473.3351R/abstract\n"
     ,
     .step = Tintegrator::reb_integrator_janus_step,
     .synchronize = Tintegrator::reb_integrator_janus_synchronize,
@@ -128,6 +128,7 @@ void Tintegrator::to_double(std::vector<reb_particle>& ps, std::vector<reb_parti
         ps[i].vz = ((double)psi[i].vz)*scale_vel; 
     }
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::drift(reb_simulation* r, double dt, double scale_pos, double scale_vel)
 {
@@ -230,6 +231,7 @@ void Tintegrator::reb_integrator_janus_step(reb_simulation* r, void* state)
 
     r->cur_time += r->dt;
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::reb_integrator_janus_synchronize(reb_simulation* r, void* state)
 {

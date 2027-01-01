@@ -38,7 +38,6 @@ private:
     static void  window(double* x, double* y, double* xdata, double* ydata, size_t ndata);
     static void  power(double* powsd, double* x, double* y, size_t ndata);
     static void  four1(double* data, size_t n);
-    static void  phifun(double* xphi, double* yphi, double freq, double* xdata, double* ydata, size_t n);
 };
 
 #endif // _FMFT_H

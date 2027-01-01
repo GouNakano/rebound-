@@ -80,7 +80,6 @@ reb_vec3d Treb_vec3d::reb_vec3d_normalize(const reb_vec3d& v)
 }
 
 // reb_rotation manipulation functions 
-
 reb_vec3d Treb_rotation::reb_rotation_imag(const reb_rotation& q)
 {
     reb_vec3d i = {
@@ -133,7 +132,6 @@ reb_rotation Treb_rotation::reb_rotation_inverse(const reb_rotation& q)
 }
 
 // Object rotation functions
-
 void Treb_vec3d::reb_vec3d_irotate(reb_vec3d& v, const reb_rotation& q)
 {
     // Rotates vector in place
@@ -146,7 +144,6 @@ void Treb_vec3d::reb_vec3d_irotate(reb_vec3d& v, const reb_rotation& q)
 }
 
 // Alternate ways of initializing rotation
-
 reb_rotation Treb_rotation::reb_rotation_identity()
 {
     reb_rotation q = {0.0, 0.0, 0.0, 1.0};
@@ -329,7 +326,6 @@ reb_rotation Treb_rotation::reb_rotation_slerp(reb_rotation& q1, reb_rotation& q
 }
 
 // Matrix methods, mostly used for visualization
-
 reb_mat4df Treb_mat4df::reb_mat4df_identity()
 {
     reb_mat4df i = { .m={
@@ -429,6 +425,7 @@ reb_mat4df Treb_rotation::reb_rotation_to_mat4df(reb_rotation& A)
     m.m[9] = (float)(2.*(yz+xw));
     m.m[10]= (float)(1.-2.*(xx+yy));
     m.m[3] = m.m[7] = m.m[11] = m.m[12] = m.m[13] = m.m[14] = 0; m.m[15]= 1;
+
     return m;
 }
 
@@ -439,5 +436,6 @@ reb_mat4df Treb_mat4df::reb_mat4df_ortho(float l, float r, float b, float t, flo
     m.m[4] = 0.; m.m[5] = (float)(2.f/(t-b)); m.m[6] = 0.; m.m[7] = (float)(-(t+b)/(t-b));
     m.m[8] = 0.; m.m[9] = 0.; m.m[10] = (float)(-2.f/(f-n)); m.m[11] = (float)(-(f+n)/(f-n));
     m.m[12] = 0.; m.m[13] = 0.; m.m[14] = 0.; m.m[15] = (float)(1.f);
+
     return m;
 }

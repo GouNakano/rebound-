@@ -30,15 +30,15 @@ extern const reb_binarydata_field_descriptor reb_integrator_leapfrog_field_descr
 
 const reb_integrator reb_integrator_leapfrog = {
     .documentation = 
-    "This is the standard leap frog integrator. It is symplectic. "
-    "By default it is second order with one force evaluation per "
-    "step. Higher orders of 4, 6, and 8 can be selected as well. "
-    "These correspond to the 4th order Yoshida integrator and the "
-    "8th order by Blanes & Casa (2016), p91. The higher order methods "
-    "have more function evaluations and are therefore slower. Note "
-    "that some substeps of the higher order methods move particles "
-    "backwards. Therefore higher order methods might not give "
-    "accurate results when a collision search is turned on."
+        "This is the standard leap frog integrator. It is symplectic. "
+        "By default it is second order with one force evaluation per "
+        "step. Higher orders of 4, 6, and 8 can be selected as well. "
+        "These correspond to the 4th order Yoshida integrator and the "
+        "8th order by Blanes & Casa (2016), p91. The higher order methods "
+        "have more function evaluations and are therefore slower. Note "
+        "that some substeps of the higher order methods move particles "
+        "backwards. Therefore higher order methods might not give "
+        "accurate results when a collision search is turned on."
     ,
     .step   = Tintegrator::reb_integrator_leapfrog_step,
     .create = Tintegrator::reb_integrator_leapfrog_create,
@@ -51,6 +51,7 @@ const reb_binarydata_field_descriptor reb_integrator_leapfrog_field_descriptor_l
         REB_UINT,        "order",          offsetof(reb_integrator_leapfrog_state, order), 0, 0, 0},
     { 0 }, // Null terminated list
 };
+
 // Create a new leapfrog integrator state with default parameters
 void* Tintegrator::reb_integrator_leapfrog_create()
 {
@@ -64,13 +65,13 @@ void* Tintegrator::reb_integrator_leapfrog_create()
 
     return leapfrog;
 }
+
 // Free the memory allocated for the leapfrog integrator state
 void Tintegrator::reb_integrator_leapfrog_free(void* p)
 {
     reb_integrator_leapfrog_state* leapfrog = (reb_integrator_leapfrog_state*)p;
     delete leapfrog;
 }
-
 
 const double reb_integrator_leapfrog_lf4_a = 0.675603595979828817023843904485;
 const double reb_integrator_leapfrog_lf6_a[5] = {0.1867, 0.5554970237124784, 0.1294669489134754, -0.843265623387734, 0.9432033015235604};
@@ -90,6 +91,7 @@ void Tintegrator::drift(reb_simulation* r, double dt)
     }
     r->cur_time += dt; // kick step advanced time so that force evaluations are correct.
 }
+
 // This function is called when the integrator is about to take a step
 void Tintegrator::kick(reb_simulation* r, double dt)
 {
@@ -103,6 +105,7 @@ void Tintegrator::kick(reb_simulation* r, double dt)
         particles[i].vz += dt * particles[i].az;
     }
 }
+
 // Leapfrog integrator (Drift-Kick-Drift)
 // for non-rotating frame.
 void Tintegrator::reb_integrator_leapfrog_step(reb_simulation* r, void* state)
